@@ -68,21 +68,10 @@ const seoSchema = z.object({
 
 function parseStringArray(input: string | null | undefined): string[] {
   if (!input) return [];
-  try {
-    const parsed = JSON.parse(input);
-    if (Array.isArray(parsed)) {
-      return parsed
-        .map((item) => (typeof item === "string" ? item.trim() : ""))
-        .filter((item) => item.length > 0);
-    }
-  } catch {
-    // If raw newline-separated string
-    return input
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
-  }
-  return [];
+  return input
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 }
 
 async function verifySingletonExists(): Promise<{ success: true; doc: ISiteSettings } | { success: false; error: string }> {
