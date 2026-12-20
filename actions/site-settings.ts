@@ -24,6 +24,7 @@ const heroSchema = z.object({
   ctaPrimaryHref: z.string().trim().min(1, "Primary CTA link is required"),
   ctaSecondaryText: z.string().trim().min(1, "Secondary CTA text is required"),
   ctaSecondaryHref: z.string().trim().min(1, "Secondary CTA link is required"),
+  typewriterStrings: z.array(z.string()),
 });
 
 const aboutSchema = z.object({
@@ -169,6 +170,7 @@ export async function updateSiteHero(formData: FormData) {
     ctaPrimaryHref: formData.get("ctaPrimaryHref")?.toString() ?? "",
     ctaSecondaryText: formData.get("ctaSecondaryText")?.toString() ?? "",
     ctaSecondaryHref: formData.get("ctaSecondaryHref")?.toString() ?? "",
+    typewriterStrings: parseStringArray(formData.get("typewriterStrings")?.toString()),
   };
 
   const parseRes = heroSchema.safeParse(rawData);

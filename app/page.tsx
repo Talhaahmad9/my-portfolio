@@ -34,12 +34,15 @@ export default async function Home() {
   const siteContent = await getCanonicalSiteSettings();
   const siteSeo = await getCanonicalSiteSeo();
 
-  const heroTypewriterStrings = [
+  const defaultTypewriterStrings = [
     siteContent.hero.title,
     "Next.js Developer",
     "Frontend Developer",
     "Backend Developer",
-  ].filter((s, i, a) => Boolean(s) && a.indexOf(s) === i);
+  ];
+  const heroTypewriterStrings = (
+    siteContent.hero.typewriterStrings.length > 0 ? siteContent.hero.typewriterStrings : defaultTypewriterStrings
+  ).filter((s, i, a) => Boolean(s) && a.indexOf(s) === i);
 
   const jsonLd = {
     "@context": "https://schema.org",

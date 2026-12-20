@@ -54,6 +54,7 @@ export interface ISiteSettings extends Document {
     ctaPrimaryHref: string;
     ctaSecondaryText: string;
     ctaSecondaryHref: string;
+    typewriterStrings?: string[];
   };
   about: {
     bioParagraphs: string[];
@@ -93,6 +94,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       ctaPrimaryHref: { type: String, required: true, trim: true },
       ctaSecondaryText: { type: String, required: true, trim: true },
       ctaSecondaryHref: { type: String, required: true, trim: true },
+      typewriterStrings: { type: [String], default: [] },
     },
     about: {
       bioParagraphs: { type: [String], default: [] },

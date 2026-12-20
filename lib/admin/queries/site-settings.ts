@@ -19,6 +19,7 @@ export interface PlainSiteSettings {
     ctaPrimaryHref: string;
     ctaSecondaryText: string;
     ctaSecondaryHref: string;
+    typewriterStrings: string[];
   };
   about: {
     bioParagraphs: string[];
@@ -80,6 +81,7 @@ export async function getCanonicalSiteSettings(): Promise<PlainSiteSettings | nu
       ctaPrimaryHref: doc.hero?.ctaPrimaryHref ?? "",
       ctaSecondaryText: doc.hero?.ctaSecondaryText ?? "",
       ctaSecondaryHref: doc.hero?.ctaSecondaryHref ?? "",
+      typewriterStrings: doc.hero?.typewriterStrings ?? [],
     },
     about: {
       bioParagraphs: doc.about?.bioParagraphs ?? [],

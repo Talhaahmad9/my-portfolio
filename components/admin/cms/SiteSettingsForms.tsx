@@ -139,6 +139,14 @@ export function HeroSettingsForm({ initialSettings: s }: FormProps) {
         text("ctaPrimaryHref", "Primary CTA link", s.hero.ctaPrimaryHref),
         text("ctaSecondaryText", "Secondary CTA text", s.hero.ctaSecondaryText),
         text("ctaSecondaryHref", "Secondary CTA link", s.hero.ctaSecondaryHref),
+        {
+          name: "typewriterStrings",
+          label: "Typewriter lines",
+          value: s.hero.typewriterStrings.join("\n"),
+          kind: "textarea",
+          rows: 5,
+          hint: "One line per entry, shown in order. Leave empty to use the defaults.",
+        },
       ]}
     />
   );

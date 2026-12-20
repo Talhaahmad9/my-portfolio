@@ -24,6 +24,7 @@ export interface PublicSiteContent {
     ctaPrimaryHref: string;
     ctaSecondaryText: string;
     ctaSecondaryHref: string;
+    typewriterStrings: string[];
   };
   about: {
     bioParagraphs: string[];
@@ -77,6 +78,7 @@ export async function getCanonicalSiteSettings(): Promise<PublicSiteContent> {
       ctaPrimaryHref: doc.hero?.ctaPrimaryHref || "mailto:hi.talhaahmad@gmail.com",
       ctaSecondaryText: doc.hero?.ctaSecondaryText || "View my work",
       ctaSecondaryHref: doc.hero?.ctaSecondaryHref || "#projects",
+      typewriterStrings: doc.hero?.typewriterStrings || [],
     },
     about: {
       bioParagraphs: doc.about?.bioParagraphs || [],
