@@ -35,7 +35,7 @@ const EVENT_TYPES: EventType[] = [
   "other",
 ];
 
-export const createEventSchema = z.object({
+const createEventSchema = z.object({
   title: z.string().trim().min(1, "Event title is required").max(150, "Title is too long"),
   eventType: z.enum(EVENT_TYPES as [EventType, ...EventType[]]),
   organizer: z.string().trim().max(100, "Organizer name is too long").optional(),
@@ -54,7 +54,7 @@ export const createEventSchema = z.object({
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 
-export const updateEventSchema = z.object({
+const updateEventSchema = z.object({
   id: z.string().min(1, "Event ID is required"),
   title: z.string().trim().min(1, "Event title cannot be empty").max(150, "Title is too long").optional(),
   eventType: z.enum(EVENT_TYPES as [EventType, ...EventType[]]).optional(),

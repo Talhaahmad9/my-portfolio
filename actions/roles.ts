@@ -33,7 +33,7 @@ const metricSchema = z.object({
   change: z.string().trim().optional(),
 });
 
-export const createRoleSchema = z.object({
+const createRoleSchema = z.object({
   roleTitle: z.string().trim().min(1, "Role title is required").max(120, "Role title is too long"),
   organization: z.string().trim().min(1, "Organization is required").max(120, "Organization name is too long"),
   category: z.enum(ROLE_CATEGORIES as [RoleCategory, ...RoleCategory[]]),
@@ -53,7 +53,7 @@ export const createRoleSchema = z.object({
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 
-export const updateRoleSchema = z.object({
+const updateRoleSchema = z.object({
   id: z.string().min(1, "Role ID is required"),
   roleTitle: z.string().trim().min(1, "Role title cannot be empty").max(120, "Role title is too long").optional(),
   organization: z.string().trim().min(1, "Organization cannot be empty").max(120, "Organization is too long").optional(),

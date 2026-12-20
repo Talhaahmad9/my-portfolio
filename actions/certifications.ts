@@ -21,7 +21,7 @@ export interface ActionResult<T = void> {
   data?: T;
 }
 
-export const createCertificationSchema = z.object({
+const createCertificationSchema = z.object({
   name: z.string().trim().min(1, "Certification name is required").max(150, "Name is too long"),
   issuer: z.string().trim().min(1, "Issuer is required").max(150, "Issuer is too long"),
   issueDateRaw: z.string().optional(),
@@ -34,7 +34,7 @@ export const createCertificationSchema = z.object({
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 
-export const updateCertificationSchema = z.object({
+const updateCertificationSchema = z.object({
   id: z.string().min(1, "Certification ID is required"),
   name: z.string().trim().min(1, "Certification name cannot be empty").max(150, "Name is too long").optional(),
   issuer: z.string().trim().min(1, "Issuer cannot be empty").max(150, "Issuer is too long").optional(),

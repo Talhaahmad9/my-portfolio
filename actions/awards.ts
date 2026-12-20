@@ -36,7 +36,7 @@ const metricSchema = z.object({
   displayOrder: z.number().int().optional(),
 });
 
-export const createAwardSchema = z.object({
+const createAwardSchema = z.object({
   title: z.string().trim().min(1, "Award title is required").max(150, "Title is too long"),
   awardType: z.enum(AWARD_TYPES as [AwardType, ...AwardType[]]),
   issuer: z.string().trim().max(100, "Issuer is too long").optional(),
@@ -54,7 +54,7 @@ export const createAwardSchema = z.object({
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 
-export const updateAwardSchema = z.object({
+const updateAwardSchema = z.object({
   id: z.string().min(1, "Award ID is required"),
   title: z.string().trim().min(1, "Award title cannot be empty").max(150, "Title is too long").optional(),
   awardType: z.enum(AWARD_TYPES as [AwardType, ...AwardType[]]).optional(),

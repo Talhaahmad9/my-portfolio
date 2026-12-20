@@ -18,7 +18,7 @@ export interface ActionResult<T = void> {
   data?: T;
 }
 
-export const createEducationSchema = z.object({
+const createEducationSchema = z.object({
   institution: z.string().trim().min(1, "Institution is required").max(150, "Institution name is too long"),
   degree: z.string().trim().min(1, "Degree is required").max(150, "Degree title is too long"),
   field: z.string().trim().max(150, "Field of study is too long").optional(),
@@ -34,7 +34,7 @@ export const createEducationSchema = z.object({
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 
-export const updateEducationSchema = z.object({
+const updateEducationSchema = z.object({
   id: z.string().min(1, "Education ID is required"),
   institution: z.string().trim().min(1, "Institution cannot be empty").max(150, "Institution is too long").optional(),
   degree: z.string().trim().min(1, "Degree cannot be empty").max(150, "Degree is too long").optional(),

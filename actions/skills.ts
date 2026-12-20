@@ -30,7 +30,7 @@ export interface ActionResult<T = void> {
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const createSkillSchema = z.object({
+const createSkillSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100, "Name is too long"),
   slug: z
     .string()
@@ -46,7 +46,7 @@ export const createSkillSchema = z.object({
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 
-export const updateSkillSchema = z.object({
+const updateSkillSchema = z.object({
   id: z.string().min(1, "Skill ID is required"),
   name: z.string().trim().min(1, "Name cannot be empty").max(100, "Name is too long").optional(),
   slug: z
