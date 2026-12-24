@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { typography } from "@/lib/typography";
 
 interface HeroTypewriterProps {
@@ -9,7 +8,8 @@ interface HeroTypewriterProps {
 }
 
 export default function HeroTypewriter({ strings }: HeroTypewriterProps) {
-  const [text, setText] = useState("");
+  // Starts full, so the server sends the first role.
+  const [text, setText] = useState(strings[0] ?? "");
   const [stringIndex, setStringIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
@@ -53,10 +53,7 @@ export default function HeroTypewriter({ strings }: HeroTypewriterProps) {
   }, []);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    <div
       className="flex flex-col items-start text-left"
     >
       <p className={`mb-3 ${typography.heroKicker}`}>
@@ -77,6 +74,6 @@ export default function HeroTypewriter({ strings }: HeroTypewriterProps) {
           |
         </span>
       </h2>
-    </motion.div>
+    </div>
   );
 }
