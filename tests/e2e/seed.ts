@@ -109,6 +109,7 @@ export async function seed(uri: string, marker: string): Promise<void> {
       name: "React",
       issuer: "Udemy",
       publicId: "e2e-react",
+      mediaUrl: "/logo.png",
       publicationStatus: published,
     });
   } finally {
