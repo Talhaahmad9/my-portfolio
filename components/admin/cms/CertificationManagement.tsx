@@ -5,6 +5,7 @@ import type { PlainCertification } from "@/lib/admin/queries/achievements";
 import { PublicationStatus } from "@/lib/cms/types";
 import { createCertification, updateCertification, archiveCertification, deleteCertification, uploadCertificationMedia, removeCertificationMedia } from "@/actions/certifications";
 import { RelationshipMultiSelect, SelectOption } from "@/components/admin/cms/RelationshipSelect";
+import { isUploadTooLarge, UPLOAD_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
 
 interface CertificationManagementProps {
   initialCertifications: PlainCertification[];
@@ -181,8 +182,12 @@ export function CertificationManagement({
   }
 
   async function handleUploadMedia(id: string, file: File) {
-    setIsSubmitting(true);
     setFormError(null);
+    if (isUploadTooLarge([file])) {
+      setFormError(UPLOAD_TOO_LARGE_MESSAGE);
+      return;
+    }
+    setIsSubmitting(true);
     try {
       const formData = new FormData();
       formData.append("media", file);

@@ -2,7 +2,7 @@
 
 import { signIn, signOut } from "@/lib/auth";
 import { loginSchema } from "@/lib/validate";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 
 export async function loginAction(
   formData: FormData
@@ -28,6 +28,9 @@ export async function loginAction(
     });
     return { success: true };
   } catch (err) {
+    if (err instanceof CredentialsSignin && err.code === "rate_limited") {
+      return { success: false, error: "Too many attempts. Try again in 15 minutes." };
+    }
     if (err instanceof AuthError) {
       return { success: false, error: "Invalid email or password" };
     }

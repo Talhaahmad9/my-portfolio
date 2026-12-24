@@ -8,6 +8,12 @@ import Toast from "@/components/admin/Toast";
 import { useToast } from "@/components/admin/useToast";
 import { typography } from "@/lib/typography";
 import { PublicationStatus } from "@/lib/cms/types";
+import {
+  isUploadTooLarge,
+  PROJECT_IMAGE_TYPES,
+  PROJECT_IMAGE_TYPES_MESSAGE,
+  UPLOAD_TOO_LARGE_MESSAGE,
+} from "@/lib/upload-limits";
 
 type Mode = "list" | "form";
 type FormTab = "live" | "canonical" | "relationships" | "casestudy" | "seo";
@@ -771,9 +777,19 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                 <input
                   type="file"
                   multiple
-                  accept="image/*"
+                  accept={PROJECT_IMAGE_TYPES.join(",")}
                   onChange={(e) => {
                     const files = Array.from(e.target.files ?? []);
+                    const problem = files.some((file) => !PROJECT_IMAGE_TYPES.includes(file.type))
+                      ? PROJECT_IMAGE_TYPES_MESSAGE
+                      : isUploadTooLarge([...form.newImages, ...files])
+                        ? UPLOAD_TOO_LARGE_MESSAGE
+                        : null;
+                    if (problem) {
+                      showToast(problem, "error");
+                      e.target.value = "";
+                      return;
+                    }
                     setForm((c) => ({ ...c, newImages: [...c.newImages, ...files] }));
                   }}
                   className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-xs text-neutral-300 file:mr-3 file:rounded-md file:border-0 file:bg-amber-500 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-neutral-950"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { toJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -94,7 +95,7 @@ export default async function CvPage() {
     <main className="min-h-screen bg-[#0d1117] text-white print:bg-white print:text-black">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 print:max-w-none print:px-0 print:py-0">
         
