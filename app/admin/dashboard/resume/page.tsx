@@ -1,14 +1,10 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getActiveResume, getAllResumes } from "@/actions/resume";
+import { requireAdminPage } from "@/lib/admin/require-admin";
+import { getAllResumes } from "@/lib/admin/queries/resume";
+import { getActiveResume } from "@/lib/public/resume";
 import ResumeTab from "@/components/admin/ResumeTab";
 
 export default async function ResumePage() {
-  const session = await auth();
-
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const [activeResume, resumes] = await Promise.all([getActiveResume(), getAllResumes()]);
 

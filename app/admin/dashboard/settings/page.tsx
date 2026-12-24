@@ -1,15 +1,11 @@
-import { redirect } from "next/navigation";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import Link from "next/link";
-import { auth } from "@/lib/auth";
 import { Settings, CheckCircle2, AlertTriangle, ArrowRight, LayoutPanelLeft, Search } from "lucide-react";
 import { getCanonicalSiteSettings } from "@/lib/admin/queries/site-settings";
 import { SiteSettingsNotice } from "@/components/admin/cms/SiteSettingsForms";
 
 export default async function SettingsPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const siteSettings = await getCanonicalSiteSettings();
 

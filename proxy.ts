@@ -3,16 +3,16 @@ import { auth } from "@/lib/auth";
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
-  const hasSession = Boolean(req.auth);
+  const isAdmin = req.auth?.user?.role === "admin";
   const isAdminLoginRoute = pathname === "/admin";
   const isAdminDashboardRoute =
     pathname === "/admin/dashboard" || pathname.startsWith("/admin/dashboard/");
 
-  if (isAdminDashboardRoute && !hasSession) {
+  if (isAdminDashboardRoute && !isAdmin) {
     return NextResponse.redirect(new URL("/admin", req.url));
   }
 
-  if (isAdminLoginRoute && hasSession) {
+  if (isAdminLoginRoute && isAdmin) {
     return NextResponse.redirect(new URL("/admin/dashboard", req.url));
   }
 

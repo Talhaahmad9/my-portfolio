@@ -7,19 +7,23 @@ import mongoose from "mongoose";
 import { IProject, ProjectModel, ITechnicalDecision, ITechnicalChallenge, IMetric, ISEOOverride } from "@/lib/db/models/Project";
 import { EventModel } from "@/lib/db/models/Event";
 import { AwardModel } from "@/lib/db/models/Award";
-import { SkillModel } from "@/lib/db/models/Skill";
-import { RoleModel } from "@/lib/db/models/Role";
 import { connectDB } from "@/lib/db/mongo";
 import { PublicationStatus } from "@/lib/cms/types";
 import { normalizeProjectBadgeLabel } from "@/lib/project-badges";
 import { projectSchema } from "@/lib/validate";
-import { decodeLegacyEscapedContent, sanitizeObject } from "@/lib/sanitize";
+import { sanitizeObject } from "@/lib/sanitize";
 import {
   cleanupObsoleteR2Objects,
   rollbackR2Uploads,
   uploadToR2,
 } from "@/lib/r2";
-import { auth } from "@/lib/auth";
+import { checkAdmin } from "@/lib/admin/require-admin";
+import {
+  validateRoleIds,
+  validateSkillIds,
+  validateSlugFormat,
+} from "@/lib/admin/project-validation";
+import { toPlainProject } from "@/lib/admin/queries/projects";
 
 export interface ActionResult<T> {
   success: boolean;
@@ -49,12 +53,6 @@ const ALLOWED_PROJECT_IMAGE_EXTENSIONS = new Set([
   "gif",
   "svg",
 ]);
-
-const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-function toPlainProject<T>(project: T): T {
-  return decodeLegacyEscapedContent(JSON.parse(JSON.stringify(project)) as T);
-}
 
 function parseStringArray(json: string | null): string[] {
   if (!json) {
@@ -158,61 +156,6 @@ function getImageFiles(formData: FormData): File[] {
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 }
 
-export async function validateSlugFormat(slug: string): Promise<string | null> {
-  const trimmed = slug.trim().toLowerCase();
-  if (!trimmed) {
-    return "Slug is required for canonical Projects.";
-  }
-  if (!SLUG_REGEX.test(trimmed)) {
-    return `Malformed slug "${slug}". Slugs must be lowercase, alphanumeric, and hyphen-separated (e.g. "staydue", "multi-agent-simulation-engine").`;
-  }
-  return null;
-}
-
-export async function validateSkillIds(
-  skillIds: string[] | undefined
-): Promise<{ objectIds?: mongoose.Types.ObjectId[]; error?: string }> {
-  if (skillIds === undefined) return {};
-  const clean = Array.from(new Set(skillIds.filter((s) => typeof s === "string" && s.trim())));
-  if (clean.length === 0) return { objectIds: [] };
-
-  for (const id of clean) {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return { error: `Invalid Skill ID syntax: "${id}"` };
-    }
-  }
-
-  const objectIds = clean.map((id) => new mongoose.Types.ObjectId(id));
-  const count = await SkillModel.countDocuments({ _id: { $in: objectIds } });
-  if (count !== objectIds.length) {
-    return { error: "One or more requested Skill IDs do not exist in the database." };
-  }
-
-  return { objectIds };
-}
-
-export async function validateRoleIds(
-  roleIds: string[] | undefined
-): Promise<{ objectIds?: mongoose.Types.ObjectId[]; error?: string }> {
-  if (roleIds === undefined) return {};
-  const clean = Array.from(new Set(roleIds.filter((r) => typeof r === "string" && r.trim())));
-  if (clean.length === 0) return { objectIds: [] };
-
-  for (const id of clean) {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return { error: `Invalid Role ID syntax: "${id}"` };
-    }
-  }
-
-  const objectIds = clean.map((id) => new mongoose.Types.ObjectId(id));
-  const count = await RoleModel.countDocuments({ _id: { $in: objectIds } });
-  if (count !== objectIds.length) {
-    return { error: "One or more requested Role IDs do not exist in the database." };
-  }
-
-  return { objectIds };
-}
-
 function parseJsonField<T>(jsonStr: string | null): T | undefined {
   if (!jsonStr) return undefined;
   try {
@@ -222,16 +165,10 @@ function parseJsonField<T>(jsonStr: string | null): T | undefined {
   }
 }
 
-export async function getProjects(): Promise<IProject[]> {
-  await connectDB();
-  const projects = await ProjectModel.find({}).sort({ order: 1 }).lean();
-  return toPlainProject(projects);
-}
-
 export async function createProject(formData: FormData): Promise<ActionResult<IProject>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   await connectDB();
@@ -244,7 +181,7 @@ export async function createProject(formData: FormData): Promise<ActionResult<IP
     }
 
     const rawSlug = String(formData.get("slug") ?? "").trim().toLowerCase();
-    const slugErr = await validateSlugFormat(rawSlug);
+    const slugErr = validateSlugFormat(rawSlug);
     if (slugErr) {
       return { success: false, error: slugErr };
     }
@@ -362,9 +299,9 @@ export async function updateProject(
   id: string,
   formData: FormData
 ): Promise<ActionResult<IProject>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   await connectDB();
@@ -385,7 +322,7 @@ export async function updateProject(
     let cleanSlug: string | undefined = undefined;
     if (formData.has("slug")) {
       const rawSlug = String(formData.get("slug") ?? "").trim().toLowerCase();
-      const slugErr = await validateSlugFormat(rawSlug);
+      const slugErr = validateSlugFormat(rawSlug);
       if (slugErr) {
         return { success: false, error: slugErr };
       }
@@ -577,9 +514,9 @@ export async function updateProject(
 }
 
 export async function deleteProject(id: string): Promise<ActionResult<null>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   await connectDB();
@@ -673,9 +610,9 @@ export async function deleteProject(id: string): Promise<ActionResult<null>> {
 }
 
 export async function updateProjectOrder(ids: string[]): Promise<ActionResult<null>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   await connectDB();

@@ -1,14 +1,10 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import Link from "next/link";
 import { Award, ShieldCheck, ArrowRight } from "lucide-react";
 import { getCanonicalAwards, getCanonicalCertifications } from "@/lib/admin/queries/achievements";
 
 export default async function AchievementsPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const [{ awards }, { certifications }] = await Promise.all([
     getCanonicalAwards(),

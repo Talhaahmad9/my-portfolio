@@ -1,8 +1,10 @@
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getCanonicalSkills } from "@/lib/admin/queries/skills";
 import { SkillManagement } from "@/components/admin/cms/SkillManagement";
 import { Code2 } from "lucide-react";
 
 export default async function AdminSkillsPage() {
+  await requireAdminPage();
   const skills = await getCanonicalSkills();
 
   return (

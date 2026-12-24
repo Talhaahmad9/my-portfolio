@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlainEducation } from "@/lib/admin/queries/education";
+import type { PlainEducation } from "@/lib/admin/queries/education";
 import { DatePrecision, PublicationStatus } from "@/lib/cms/types";
 import { createEducation, updateEducation, archiveEducation, deleteEducation } from "@/actions/education";
 import { DatePrecisionInput } from "@/components/admin/cms/DatePrecisionInput";

@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { RoleModel, IRole } from "@/lib/db/models/Role";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";
@@ -36,6 +38,7 @@ export async function getCanonicalRoles(): Promise<{
   roles: PlainRole[];
   unresolvedSkillRefs: number;
 }> {
+  await requireAdmin();
   await connectDB();
 
   const roleDocs = await RoleModel.find()

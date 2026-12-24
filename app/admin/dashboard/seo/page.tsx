@@ -1,14 +1,10 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { Search, AlertTriangle } from "lucide-react";
 import { getCanonicalSiteSettings } from "@/lib/admin/queries/site-settings";
 import { SiteSettingsNotice, SeoSettingsForm } from "@/components/admin/cms/SiteSettingsForms";
 
 export default async function SeoPage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const siteSettings = await getCanonicalSiteSettings();
 

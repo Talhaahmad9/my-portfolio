@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
         destination: "https://talhaahmad.me/:path*",
         permanent: true,
       },
+      {
+        source: "/projects/staydue",
+        destination: "/",
+        permanent: false,
+      },
     ];
   },
 };

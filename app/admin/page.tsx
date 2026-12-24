@@ -5,7 +5,7 @@ import LoginForm from "@/components/admin/LoginForm";
 export default async function AdminPage() {
   const session = await auth();
 
-  if (session) {
+  if (session?.user?.role === "admin") {
     redirect("/admin/dashboard");
   }
 

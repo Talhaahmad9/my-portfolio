@@ -1,4 +1,4 @@
-import { getActiveResume } from "@/actions/resume";
+import { getActiveResume } from "@/lib/public/resume";
 
 export async function GET() {
   const active = await getActiveResume();

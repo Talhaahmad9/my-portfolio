@@ -1,3 +1,4 @@
+import "server-only";
 import { connectDB } from "@/lib/db/mongo";
 import { AwardModel, IAward } from "@/lib/db/models/Award";
 import { EventModel, IEvent } from "@/lib/db/models/Event";

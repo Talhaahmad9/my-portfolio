@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import Link from "next/link";
 import {
   Award,
@@ -16,11 +15,7 @@ import {
 import { getOverviewStats } from "@/lib/admin/queries/overview";
 
 export default async function AdminDashboardPage() {
-  const session = await auth();
-
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const stats = await getOverviewStats();
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlainEvent } from "@/lib/admin/queries/events";
+import type { PlainEvent } from "@/lib/admin/queries/events";
 import { DatePrecision, EventType, PublicationStatus } from "@/lib/cms/types";
 import { createEvent, updateEvent, archiveEvent, deleteEvent } from "@/actions/events";
 import { DatePrecisionInput } from "@/components/admin/cms/DatePrecisionInput";

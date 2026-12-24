@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { getCanonicalAwards } from "@/lib/admin/queries/achievements";
 import { getCanonicalSkills } from "@/lib/admin/queries/skills";
@@ -6,6 +7,7 @@ import { EventModel, IEvent } from "@/lib/db/models/Event";
 import { AwardManagement } from "@/components/admin/cms/AwardManagement";
 
 export default async function AdminAwardsPage() {
+  await requireAdminPage();
   await connectDB();
 
   const [{ awards }, skills, projectDocs, eventDocs] = await Promise.all([

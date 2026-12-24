@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { checkAdmin } from "@/lib/admin/require-admin";
+import { connectDB } from "@/lib/db/mongo";
+import { toPlainResume } from "@/lib/public/resume";
 import { IResume, ResumeModel } from "@/lib/db/models/Resume";
 import {
   cleanupObsoleteR2Objects,
@@ -17,10 +19,6 @@ interface ActionResult<T> {
   data?: T;
 }
 
-function toPlainResume<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
-}
-
 function sanitizeLabelForKey(label: string): string {
   const safe = label
     .trim()
@@ -31,24 +29,10 @@ function sanitizeLabelForKey(label: string): string {
   return safe.length > 0 ? safe : "resume";
 }
 
-export async function getActiveResume(): Promise<IResume | null> {
-  const resume = await ResumeModel.findOne({ isActive: true }).lean();
-  if (!resume) {
-    return null;
-  }
-
-  return toPlainResume(resume);
-}
-
-export async function getAllResumes(): Promise<IResume[]> {
-  const resumes = await ResumeModel.find({}).sort({ uploadedAt: -1 }).lean();
-  return toPlainResume(resumes);
-}
-
 export async function uploadResume(formData: FormData): Promise<ActionResult<IResume>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   const label = String(formData.get("label") ?? "").trim();
@@ -74,6 +58,7 @@ export async function uploadResume(formData: FormData): Promise<ActionResult<IRe
 
   let uploadedKey: string | null = null;
   try {
+    await connectDB();
     const key = `resumes/${Date.now()}-${sanitizeLabelForKey(labelParse.data)}.pdf`;
     const buffer = Buffer.from(await fileEntry.arrayBuffer());
     const uploaded = await uploadToR2(buffer, key, "application/pdf");
@@ -114,9 +99,9 @@ export async function uploadResume(formData: FormData): Promise<ActionResult<IRe
 }
 
 export async function setActiveResume(id: string): Promise<ActionResult<null>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   const parsedId = z.string().min(1, "Invalid resume id").safeParse(id);
@@ -125,6 +110,7 @@ export async function setActiveResume(id: string): Promise<ActionResult<null>> {
   }
 
   try {
+    await connectDB();
     const targetResume = await ResumeModel.findById(parsedId.data).lean();
     if (!targetResume) {
       return { success: false, error: "Resume not found" };
@@ -149,9 +135,9 @@ export async function setActiveResume(id: string): Promise<ActionResult<null>> {
 }
 
 export async function deleteResume(id: string): Promise<ActionResult<null>> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "Unauthorized" };
+  const { error: authError } = await checkAdmin();
+  if (authError !== null) {
+    return { success: false, error: authError };
   }
 
   const parsedId = z.string().min(1, "Invalid resume id").safeParse(id);
@@ -160,6 +146,7 @@ export async function deleteResume(id: string): Promise<ActionResult<null>> {
   }
 
   try {
+    await connectDB();
     const resume = await ResumeModel.findById(parsedId.data).lean();
     if (!resume) {
       return { success: false, error: "Resume not found" };

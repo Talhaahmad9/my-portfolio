@@ -1,3 +1,4 @@
+import "server-only";
 import {
   getCanonicalSiteSettings,
   getCanonicalSiteSeo,
@@ -24,7 +25,7 @@ import {
   getPublishedCertificationsForPublic,
   PublicCertification,
 } from "@/lib/public/certifications";
-import { getActiveResume } from "@/actions/resume";
+import { getActiveResume } from "@/lib/public/resume";
 
 export interface PublicCvData {
   siteContent: PublicSiteContent;

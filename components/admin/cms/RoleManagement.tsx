@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlainRole } from "@/lib/admin/queries/roles";
-import { PlainSkill } from "@/lib/admin/queries/skills";
+import type { PlainRole } from "@/lib/admin/queries/roles";
+import type { PlainSkill } from "@/lib/admin/queries/skills";
 import { DatePrecision, PublicationStatus, RoleCategory } from "@/lib/cms/types";
 import { createRole, updateRole, archiveRole, deleteRole } from "@/actions/roles";
 import { DatePrecisionInput } from "@/components/admin/cms/DatePrecisionInput";

@@ -104,6 +104,7 @@ async function validateSkillIds(rawIds: string[]): Promise<{ validIds: mongoose.
   }
 
   const objectIds = cleanIds.map((id) => new mongoose.Types.ObjectId(id));
+  await connectDB();
   const count = await SkillModel.countDocuments({ _id: { $in: objectIds } });
   if (count !== objectIds.length) {
     return { validIds: [], error: `One or more requested Skill IDs do not exist in the database.` };

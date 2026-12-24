@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getCanonicalSiteSettings } from "@/lib/admin/queries/site-settings";
 import { LayoutPanelLeft, AlertTriangle } from "lucide-react";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@/components/admin/cms/SiteSettingsForms";
 
 export default async function AdminSiteContentPage() {
+  await requireAdminPage();
   const siteSettings = await getCanonicalSiteSettings();
 
   return (
