@@ -78,7 +78,7 @@ export default function AboutSection({
 
           {/* Achievement highlight card */}
           {hasAchievements && (
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               <SectionItem>
                 <AchievementExplorer achievements={achievements} education={education} />
               </SectionItem>
