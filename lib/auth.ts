@@ -1,33 +1,45 @@
 import "server-only";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db/mongo";
 import { UserModel } from "@/lib/db/models/User";
+import { clearAttempts, getClientIp, registerAttempt } from "@/lib/login-limit";
+import { loginSchema } from "@/lib/validate";
+
+// Compared against when the email is unknown, so both failures take as long.
+const DUMMY_HASH = "$2b$12$8lwfRhisc54j5RDzqtaUNe94/kTq1ifiJUK.PI8GQZK4kL17AQBW2";
+
+class TooManyAttempts extends CredentialsSignin {
+  code = "rate_limited";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: { strategy: "jwt" },
+  // maxAge is idle time: the cookie is reissued when an admin page is used.
+  session: { strategy: "jwt", maxAge: 24 * 60 * 60 },
   providers: [
     Credentials({
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
-        const email = credentials?.email as string | undefined;
-        const password = credentials?.password as string | undefined;
+      async authorize(credentials, request) {
+        const parsed = loginSchema.safeParse(credentials);
+        if (!parsed.success) return null;
 
-        if (!email || !password) return null;
+        const email = parsed.data.email.toLowerCase();
+        const ip = getClientIp(request.headers);
+        if (!(await registerAttempt(ip, email))) throw new TooManyAttempts();
 
         await connectDB();
-        const user = await UserModel.findOne({ email: email.toLowerCase() })
+        const user = await UserModel.findOne({ email })
           .select("+password")
           .lean<{ _id: { toString(): string }; email: string; password: string; role: string }>();
 
-        if (!user) return null;
+        const passwordMatch = await bcrypt.compare(parsed.data.password, user?.password ?? DUMMY_HASH);
+        if (!user || !passwordMatch) return null;
 
-        const passwordMatch = await bcrypt.compare(password, user.password);
-        if (!passwordMatch) return null;
+        await clearAttempts(ip, email);
 
         return {
           id: user._id.toString(),

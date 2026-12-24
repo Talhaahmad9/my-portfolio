@@ -11,6 +11,7 @@ import {
   rollbackR2Uploads,
   uploadToR2,
 } from "@/lib/r2";
+import { readUploads } from "@/lib/file-type";
 import { resumeSchema } from "@/lib/validate";
 
 interface ActionResult<T> {
@@ -47,21 +48,12 @@ export async function uploadResume(formData: FormData): Promise<ActionResult<IRe
     return { success: false, error: "Resume PDF is required" };
   }
 
-  if (fileEntry.type !== "application/pdf") {
-    return { success: false, error: "Only PDF files are allowed" };
-  }
-
-  const maxBytes = 10 * 1024 * 1024;
-  if (fileEntry.size > maxBytes) {
-    return { success: false, error: "File size must be 10MB or less" };
-  }
-
   let uploadedKey: string | null = null;
   try {
     await connectDB();
     const key = `resumes/${Date.now()}-${sanitizeLabelForKey(labelParse.data)}.pdf`;
-    const buffer = Buffer.from(await fileEntry.arrayBuffer());
-    const uploaded = await uploadToR2(buffer, key, "application/pdf");
+    const [checked] = await readUploads([fileEntry], ["application/pdf"], "Only PDF files are allowed");
+    const uploaded = await uploadToR2(checked.buffer, key, checked.type);
     uploadedKey = uploaded.key;
 
     const parsedResume = resumeSchema.safeParse({

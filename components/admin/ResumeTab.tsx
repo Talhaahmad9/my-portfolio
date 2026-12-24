@@ -9,6 +9,7 @@ import ConfirmModal from "@/components/admin/ConfirmModal";
 import { useToast } from "@/components/admin/useToast";
 import LoadingButton from "@/components/admin/LoadingButton";
 import { typography } from "@/lib/typography";
+import { isUploadTooLarge, UPLOAD_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
 
 interface ResumeTabProps {
   activeResume: IResume | null;
@@ -76,6 +77,11 @@ export default function ResumeTab({ activeResume, resumes }: ResumeTabProps) {
 
     if (!selectedFile) {
       showToast("Please select a PDF file", "error");
+      return;
+    }
+
+    if (isUploadTooLarge([selectedFile])) {
+      showToast(UPLOAD_TOO_LARGE_MESSAGE, "error");
       return;
     }
 

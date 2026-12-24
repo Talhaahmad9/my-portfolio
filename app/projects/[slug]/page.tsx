@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { toJsonLd } from "@/lib/json-ld";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -95,7 +96,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
     <main className="min-h-screen bg-[#0d1117] text-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         

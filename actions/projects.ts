@@ -17,6 +17,8 @@ import {
   rollbackR2Uploads,
   uploadToR2,
 } from "@/lib/r2";
+import { readUploads } from "@/lib/file-type";
+import { PROJECT_IMAGE_TYPES, PROJECT_IMAGE_TYPES_MESSAGE } from "@/lib/upload-limits";
 import { checkAdmin } from "@/lib/admin/require-admin";
 import {
   validateRoleIds,
@@ -34,25 +36,6 @@ export interface ActionResult<T> {
     awards?: Array<{ id: string; title: string }>;
   };
 }
-
-const ALLOWED_PROJECT_IMAGE_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "image/gif",
-  "image/svg+xml",
-]);
-
-const ALLOWED_PROJECT_IMAGE_EXTENSIONS = new Set([
-  "jpg",
-  "jpeg",
-  "png",
-  "webp",
-  "avif",
-  "gif",
-  "svg",
-]);
 
 function parseStringArray(json: string | null): string[] {
   if (!json) {
@@ -96,25 +79,6 @@ function normalizeOptionalString(value: string | undefined): string | undefined 
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-function sanitizeFilename(filename: string): string {
-  return filename.replace(/[^a-zA-Z0-9._-]/g, "-");
-}
-
-function getFileExtension(filename: string): string {
-  const ext = filename.split(".").pop();
-  return ext ? ext.toLowerCase() : "";
-}
-
-function validateProjectImageFile(file: File): void {
-  const extension = getFileExtension(file.name);
-  const hasAllowedType = ALLOWED_PROJECT_IMAGE_TYPES.has(file.type);
-  const hasAllowedExtension = ALLOWED_PROJECT_IMAGE_EXTENSIONS.has(extension);
-
-  if (!hasAllowedType && !hasAllowedExtension) {
-    throw new Error("Only JPG, PNG, WebP, AVIF, GIF, and SVG files are allowed");
-  }
-}
-
 interface UploadedImagesResult {
   keys: string[];
   urls: string[];
@@ -125,18 +89,15 @@ async function uploadImages(files: File[]): Promise<UploadedImagesResult> {
     return { keys: [], urls: [] };
   }
 
+  const checked = await readUploads(files, PROJECT_IMAGE_TYPES, PROJECT_IMAGE_TYPES_MESSAGE);
   const keys: string[] = [];
   const urls: string[] = [];
 
-  for (const file of files) {
+  for (const file of checked) {
     try {
-      validateProjectImageFile(file);
-      const arrayBuffer = await file.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      const safeName = sanitizeFilename(file.name || "image");
-      const key = `projects/${Date.now()}-${randomUUID()}-${safeName}`;
+      const key = `projects/${Date.now()}-${randomUUID()}-${file.baseName}.${file.extension}`;
 
-      const res = await uploadToR2(buffer, key, file.type || "application/octet-stream");
+      const res = await uploadToR2(file.buffer, key, file.type);
       keys.push(res.key);
       urls.push(res.url);
     } catch (error) {

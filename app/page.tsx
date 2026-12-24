@@ -1,5 +1,6 @@
 // Server Component — no "use client" directive here.
 import Navbar        from "@/components/navigation/navbar";
+import { toJsonLd } from "@/lib/json-ld";
 import HeroSection   from "@/components/hero/hero-section";
 import AboutSection  from "@/components/about/about-section";
 import CertificationsSection from "@/components/about/certifications-section";
@@ -71,7 +72,7 @@ export default async function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <SplashCursor />
       <Navbar resumeUrl={resumeUrl} resumeLabel={resumeLabel} />

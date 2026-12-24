@@ -11,6 +11,7 @@ import { validateDateRange } from "@/lib/admin/cms-date-input";
 import { getCanonicalCertifications, PlainCertification } from "@/lib/admin/queries/achievements";
 
 import { uploadToR2, cleanupObsoleteR2Objects, rollbackR2Uploads } from "@/lib/r2";
+import { readUploads } from "@/lib/file-type";
 import { randomUUID } from "crypto";
 
 // ─── Interfaces & Schemas ────────────────────────────────────────────────────
@@ -394,10 +395,6 @@ export async function deleteCertification(id: string): Promise<ActionResult> {
   }
 }
 
-function sanitizeFilename(filename: string): string {
-  return filename.replace(/[^a-zA-Z0-9._-]/g, "-");
-}
-
 export async function uploadCertificationMedia(id: string, formData: FormData): Promise<ActionResult<PlainCertification>> {
   try {
     await requireAdmin();
@@ -417,19 +414,16 @@ export async function uploadCertificationMedia(id: string, formData: FormData): 
       return { success: false, error: "No media file provided." };
     }
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-    if (!allowedTypes.includes(file.type)) {
-      return { success: false, error: "Only JPG, PNG, WebP, and PDF files are allowed." };
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const safeName = sanitizeFilename(file.name || "media");
-    const key = `certificates/${Date.now()}-${randomUUID()}-${safeName}`;
+    const [checked] = await readUploads(
+      [file],
+      ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+      "Only JPG, PNG, WebP, and PDF files are allowed."
+    );
+    const key = `certificates/${Date.now()}-${randomUUID()}-${checked.baseName}.${checked.extension}`;
 
     let uploadedUrl = "";
     try {
-      const res = await uploadToR2(buffer, key, file.type);
+      const res = await uploadToR2(checked.buffer, key, checked.type);
       uploadedUrl = res.url;
     } catch {
       return { success: false, error: "Failed to upload media to R2." };

@@ -11,8 +11,9 @@ function sanitizeName(name: string): string {
 export function getDownloadFilename(label?: string | null, fileUrl?: string | null): string {
   // Prefer admin label when available
   if (label && label.trim().length > 0) {
-    const base = sanitizeName(label);
-    return base.endsWith(".pdf") ? base : `${base}.pdf`;
+    const base = sanitizeName(label).replace(/\.pdf$/, "");
+    // A label with no usable characters falls through to the file URL.
+    if (base) return `${base}.pdf`;
   }
 
   if (fileUrl) {
