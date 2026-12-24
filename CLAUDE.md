@@ -1,396 +1,128 @@
-# CLAUDE.md — talhaahmad.me Portfolio
-
-## Project Overview
-
-Personal portfolio website for **Talha Ahmad** — Full-Stack AI Engineer and CS student at IoBM, Karachi (graduating 2027). The site doubles as a full-stack project: a public-facing portfolio with a private admin panel for content management.
-
-**Live domain:** `talhaahmad.me` (Cloudflare DNS)  
-**Deployment:** Vercel  
-**Current repo:** `github.com/Talhaahmad9/portfolio`
-
----
-
-## Tech Stack
-
-| Layer        | Technology                                                  |
-| ------------ | ----------------------------------------------------------- |
-| Framework    | Next.js 16 (App Router, Turbopack)                          |
-| Language     | TypeScript 5 (strict mode)                                  |
-| Styling      | Tailwind CSS v4 (`@theme` tokens only, no config file)      |
-| Animations   | Framer Motion 12                                            |
-| Fonts        | Geist Sans + Geist Mono (next/font)                         |
-| Auth         | NextAuth v5 (Credentials provider only — single admin user) |
-| Database     | MongoDB Atlas (Mongoose)                                    |
-| File Storage | Cloudflare R2 (via `@aws-sdk/client-s3` — S3-compatible)    |
-| Validation   | Zod                                                         |
-| Hosting      | Vercel                                                      |
-
----
-
-## Design System
-
-### Color Tokens (Tailwind v4 `@theme`)
-
-```css
---color-black: #000000 /* Primary canvas, body background */
-  --color-oxfordBlue: #14213d /* Cards, section dividers, nav border */
-  --color-orangeWeb: #fca311 /* Accents, CTAs, links, hover states */
-  --color-platinum: #e5e5e5 /* Body text, secondary content */
-  --color-white: #ffffff /* Headings, high-emphasis text */;
-```
-
-**Rules:**
-
-- Use these tokens exclusively — never raw hex values or arbitrary Tailwind colors
-- No gradients anywhere in the design
-- Orange (`orangeWeb`) is the single accent color — use sparingly and intentionally
-
-### Typography
-
-- Headings: Geist Sans, `font-semibold`
-- Body: Geist Sans, regular weight
-- Mono (code snippets only): Geist Mono
-- Section labels: `text-sm font-medium uppercase tracking-widest text-orangeWeb`
-
-### Animation Pattern
-
-All scroll-reveal animations use the shared `SectionWrapper` / `SectionItem` pattern:
-
-- `SectionWrapper` = `motion.section` with `whileInView`, stagger container
-- `SectionItem` = `motion.div` child that fades up (`opacity: 0, y: 32` → visible)
-- `viewport={{ once: true, amount: 0.1 }}`
-- Easing: `[0.22, 1, 0.36, 1]` (custom spring-like ease)
-
-Never add raw `motion` calls to Server Components — push all animation logic to `"use client"` leaf components ("client islands").
-
----
-
-## Architecture Principles
-
-### Server vs Client Components
-
-- **Every `app/**/page.tsx`is strictly a Server Component — no exceptions, no`"use client"` ever on a page file\*\*
-- Data fetching (DB calls) happens inside `page.tsx` and results are passed down as props to client islands
-- All interactivity, state, and event handlers live in leaf `"use client"` island components under `components/`
-- Admin `page.tsx` files follow the same rule — Server Components that fetch data and pass it to client islands (forms, tabs, tables) in `components/admin/`
-- The `"use client"` boundary sits at the smallest possible component, never at page level
-- Framer Motion and all animation logic stays in client islands only
-
-### File Structure
-
-```
-app/
-  (public)/               ← public portfolio routes
-    page.tsx              ← homepage (Server Component)
-    robots.ts
-    sitemap.ts
-  admin/
-    page.tsx              ← /admin login page
-    dashboard/
-      page.tsx            ← admin layout + tab navigation (protected)
-      projects/page.tsx
-      wins/page.tsx
-      resume/page.tsx
-  api/
-    auth/[...nextauth]/route.ts
-  globals.css
-  layout.tsx
-
-components/
-  navigation/             ← navbar.tsx, mobile-menu.tsx
-  hero/                   ← hero-section.tsx, hero-actions.tsx, particle-network.tsx
-  about/                  ← about-section.tsx
-  projects/               ← project-grid.tsx, project-card.tsx, project-carousel.tsx
-  wins/                   ← wins-section.tsx, win-card.tsx
-  contact/                ← footer.tsx
-  admin/                  ← admin-specific UI components
-  shared/                 ← section-wrapper.tsx, page-transition.tsx, back-to-top.tsx
-
-lib/
-  auth.ts                 ← NextAuth config (Credentials only)
-  db/
-    mongo.ts              ← Mongoose connection
-    models/
-      User.ts             ← admin user (email + hashed password)
-      Project.ts
-      Win.ts
-      Resume.ts
-  r2.ts                   ← Cloudflare R2 S3 client + upload/delete helpers
-  validate.ts             ← Zod schemas
-  sanitize.ts             ← XSS escaping helpers
-
-actions/
-  auth.ts                 ← loginAction, logoutAction
-  projects.ts             ← CRUD for projects
-  wins.ts                 ← CRUD for wins
-  resume.ts               ← upload/activate/delete resume
-
-proxy.ts                  ← Next.js middleware file (named proxy.ts, NOT middleware.ts)
-types/
-  index.ts                ← shared TypeScript types
-  next-auth.d.ts          ← NextAuth session type extensions
-```
-
-### Single Source of Truth
-
-- All content (projects, wins, resume URL) served from **MongoDB** — no more hardcoded data in component files
-- `lib/projects.ts` and hardcoded wins in `about-section.tsx` are **deprecated** once DB is live
-- Skills section remains hardcoded in `about-section.tsx` — not dynamic (skills don't change often)
-
----
-
-## MongoDB Collections
-
-### `projects`
-
-```typescript
-{
-  _id: ObjectId,
-  title: string,
-  description: string,
-  bullets: string[],
-  tags: string[],
-  images: string[],       // R2 public URLs for carousel
-  liveUrl?: string,
-  githubUrl?: string,
-  badge?: string,         // e.g. "🏆 1st Place — Hackfest × IBA 2026"
-  featured: boolean,
-  order: number,          // controls display order
-  createdAt: Date,
-}
-```
-
-### `wins`
-
-```typescript
-{
-  _id: ObjectId,
-  title: string,          // e.g. "Hackfest × Datathon 2026"
-  event: string,          // e.g. "IBA Karachi"
-  place: string,          // e.g. "1st Place"
-  score?: string,         // e.g. "88/100"
-  date: Date,
-  description?: string,
-  stack?: string[],
-}
-```
-
-### `resume`
-
-```typescript
-{
-  _id: ObjectId,
-  label: string,          // e.g. "Full-Stack Engineer CV — May 2026"
-  fileUrl: string,        // Cloudflare R2 public URL
-  isActive: boolean,      // only one active at a time
-  uploadedAt: Date,
-}
-```
-
-### `users` (admin only)
-
-```typescript
-{
-  _id: ObjectId,
-  email: string,
-  password: string,       // bcrypt hash, cost factor 12
-  role: "admin",
-}
-```
-
-> Seed via one-time `scripts/seed-admin.ts`. No public registration ever.
-
----
-
-## Auth
-
-- **NextAuth v5**, JWT strategy, Credentials provider only
-- No Google OAuth, no email/OTP flows, no public registration
-- Single admin user seeded directly in MongoDB
-- `proxy.ts` middleware protects all `/admin/dashboard/*` routes
-- Unauthenticated requests to protected routes → redirect to `/admin`
-- Authenticated users visiting `/admin` login page → redirect to `/admin/dashboard`
-
-### Session type extension (`types/next-auth.d.ts`)
-
-```typescript
-declare module "next-auth" {
-  interface Session {
-    user: { id: string; email: string; role: string };
-  }
-}
-```
-
----
-
-## Cloudflare R2
-
-- Bucket accessed via AWS S3-compatible API (`@aws-sdk/client-s3`)
-- Endpoint: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
-- Region: `"auto"`
-- R2 client lives in `lib/r2.ts`
-- All uploads happen server-side (Server Actions) — never expose credentials to the client
-- Public URLs served from Cloudflare R2's public domain (set in env)
-
-### Upload pattern
-
-```
-Client file input → Server Action → PutObjectCommand (R2) → URL saved to MongoDB
-```
-
-### Delete pattern
-
-```
-Admin delete → Server Action → DeleteObjectCommand (R2) → MongoDB document deleted
-```
-
----
-
-## Environment Variables
-
-```bash
-# NextAuth
-AUTH_SECRET=                          # openssl rand -base64 32
-
-# MongoDB
-MONGODB_URI=                          # MongoDB Atlas connection string
+@AGENTS.md
 
-# Cloudflare R2
-CLOUDFLARE_R2_ACCOUNT_ID=
-CLOUDFLARE_R2_ACCESS_KEY_ID=
-CLOUDFLARE_R2_SECRET_ACCESS_KEY=
-CLOUDFLARE_R2_BUCKET_NAME=
-NEXT_PUBLIC_R2_PUBLIC_URL=            # e.g. https://pub-xxxx.r2.dev
+# talhaahmad.me
 
-# App
-NEXT_PUBLIC_APP_URL=https://talhaahmad.me
-```
+Talha Ahmad's portfolio and its private admin panel, in one Next.js app. Live on Vercel at `talhaahmad.me`. Repo: `github.com/Talhaahmad9/my-portfolio`. This repo is public.
 
----
+The site is being redesigned. [PRODUCT.md](PRODUCT.md) says who it is for and what is true. [DESIGN.md](DESIGN.md) says how it looks and moves. Read them for any work on public pages. Do not repeat them here.
 
-## Public Portfolio Sections (in order)
+## Commands
 
-1. **Navbar** — fixed, logo, nav links, CV download button, social links
-2. **Hero** — avatar, name, role, CTAs (Hire Me / Download CV / GitHub), particle network background
-3. **About** — bio, education, skills grid, certifications
-4. **Wins** — dynamic from MongoDB, dedicated section for hackathon wins and achievements
-5. **Projects** — dynamic from MongoDB, image carousel per project card
-6. **Footer/Contact** — contact CTA, social links
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the build |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type check |
+| `npm run seed` | Create the admin user. The script is private and not in the repo (`/scripts` is ignored) |
 
-### CV Download
+## Stack today
 
-The "Download CV" button (navbar, mobile menu, hero) must always fetch the **active** resume URL from MongoDB, not a hardcoded `/public/` path.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Motion, Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts are Space Grotesk, Instrument Sans and Geist Mono through `next/font`.
 
----
+## Folder map
 
-## Admin Panel (`/admin/dashboard`)
+- `app/`: public pages (`/`, `/projects/[slug]`, `/certificates/[publicId]`, `/cv`), admin (`/admin`, `/admin/dashboard/*`), `sitemap.ts`, `robots.ts`
+- `app/api/`: only `auth/[...nextauth]` and `resume/download`
+- `actions/`: Server Actions, one file per content type
+- `components/`: public parts by section, `admin/`, `shared/`, `effects/` (the cursor smoke)
+- `lib/public/`: reads for public pages
+- `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers
+- `lib/db/`: `mongo.ts` and `models/`
+- `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `validate.ts`, `sanitize.ts`
+- `proxy.ts`: the Next.js middleware file
+- `types/`, `utils/`
 
-Three management sections accessible via tabs:
+## Server and client
 
-### Projects tab
-
-- List all projects (ordered by `order` field)
-- Add new project (title, description, bullets, tags, live/github URLs, badge, image uploads)
-- Edit existing project
-- Delete project (also deletes images from R2)
-- Drag-to-reorder (updates `order` field)
+- Every `page.tsx` is a Server Component. Never add `"use client"` to a page or layout.
+- Pages read data on the server and pass plain objects to client components.
+- Put `"use client"` on the smallest part that needs state, events or browser APIs.
+- Changes go through Server Actions. Do not add API routes for content.
+- Modules that touch secrets or the database import `"server-only"`.
+- Import with `@/`, not `../../`.
 
-### Wins tab
+## Admin access
 
-- List all wins (newest first)
-- Add new win (title, event, place, score, date, description, stack)
-- Delete win
+The admin check sits beside the data, not only in front of the page. All four helpers are in `lib/admin/require-admin.ts`:
 
-### Resume tab
+| Helper | Use it in | When the visitor is not an admin |
+| --- | --- | --- |
+| `getAdmin` | Inside that file only | Returns `null` |
+| `checkAdmin` | Actions that return a result | Returns an error message |
+| `requireAdmin` | Actions and admin data reads | Throws |
+| `requireAdminPage` | Admin pages and layouts | Redirects to `/admin` |
 
-- List uploaded resumes, highlight active one
-- Upload new PDF → goes to R2, URL saved to MongoDB
-- Set any uploaded resume as active (deactivates others)
-- Delete old resumes (removes from R2 + MongoDB)
+- Every function in `lib/admin/queries/` and every content action calls one of these first. New ones must too.
+- `proxy.ts` also redirects `/admin/dashboard/*`. It is a second layer, never the only one.
+- The role comes from the signed session token. Sessions are JWT and end after 24 hours without use.
+- There is one admin and no sign-up page.
 
-### Admin UI style
+## Login limit
 
-- Matches portfolio color tokens (`black`, `oxfordBlue`, `orangeWeb`, `platinum`, `white`)
-- Clean, functional — no external UI library (raw Tailwind only)
-- No Framer Motion animations in admin — keep it fast and simple
+`lib/login-limit.ts`: 5 attempts for one IP and email, 20 for one IP, within 15 minutes. An attempt is counted before the password check. If the database fails, the login is refused. It trusts the IP headers that Vercel sets.
 
----
+## Uploads
 
-## Image Carousel (Projects)
+- Every upload goes through `readUploads` in `lib/file-type.ts` before anything reaches R2.
+- One upload is 4 MB at most, counting all its files. `next.config.ts` caps the request body at 4.4 MB.
+- The type is read from the file's first bytes, not its name. Project images: JPG, PNG, WebP, AVIF. Certificates: JPG, PNG, WebP, PDF. Resume: PDF.
+- R2 code and credentials stay on the server.
 
-- Library: `embla-carousel-react`
-- Per-project, shows `images[]` array from MongoDB
-- Falls back gracefully if no images (shows project card without carousel)
-- Navigation: prev/next arrow buttons + dot indicators
-- Autoplay optional (off by default)
+## Input checks
 
----
+**All new and changed code validates input with Zod before it touches the database.**
 
-## Key Conventions
+Not there yet:
 
-### TypeScript
+- Older archive and delete actions only check the ID by hand. They still need Zod.
+- The project form is checked in parts. It gets one full schema in step 8 of the redesign.
 
-- Strict mode on — no `any` types, ever
-- All Mongoose models typed with an interface + `Document` extension
-- Server Actions return `{ success: boolean; error?: string; data?: T }`
+Store plain text through `lib/sanitize.ts`. React escapes it on output. JSON-LD goes through `toJsonLd`.
 
-### Server Actions
+## Database
 
-- All mutations (create/update/delete) are Server Actions in `actions/`
-- All actions validate input with Zod before touching the DB
-- All actions sanitize string inputs via `lib/sanitize.ts` before DB writes
-- Auth check at the top of every admin action: `const session = await auth(); if (!session) throw new Error("Unauthorized")`
+- Only add fields. Never rename or delete one, and keep legacy fields readable.
+- Content has `draft`, `published` and `archived` states. Public reads return published content only.
+- Content lives in MongoDB and is edited in the admin panel, not hardcoded in components.
 
-### Imports
+## Content policy
 
-- Path alias `@/` maps to project root (configured in `tsconfig.json`)
-- Always use `@/` imports, never relative `../../` chains
+No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/font`. The Content-Security-Policy in `next.config.ts` enforces this: scripts, fonts and connections come from this site, images also from R2. Do not loosen it without asking.
 
-### Styling
+## Git
 
-- Tailwind v4 utility classes only
-- No inline styles
-- No CSS Modules
-- No external UI libraries (shadcn, radix, etc.) — build raw with Tailwind
+- `main` is the live site. `redesign` collects the redesign.
+- Work on a small branch from `redesign` and open a pull request into it.
+- Only Talha merges. Never push to `main`.
 
-### API Routes
+## Secrets
 
-- Only `app/api/auth/[...nextauth]/route.ts` exists — NextAuth handler
-- Everything else is Server Actions, not API routes
+- Secrets live in `.env.local`, which is ignored. Never commit, print or log a value.
+- Names: `AUTH_SECRET`, `MONGODB_URI`, `CLOUDFLARE_R2_ACCOUNT_ID`, `CLOUDFLARE_R2_ACCESS_KEY_ID`, `CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `CLOUDFLARE_R2_BUCKET_NAME`, `NEXT_PUBLIC_R2_PUBLIC_URL`, `NEXT_PUBLIC_APP_URL`.
+- `NEXT_PUBLIC_` values reach the browser. Never put a secret in one.
+- The repo is public. Keep private plans and notes out of it.
 
----
+## Code
 
-## What NOT to Do
+- No `any`. Actions return `{ success, error?, data? }`.
+- Tailwind classes only: no CSS Modules, no UI component library. The admin panel has no animation.
 
-- Do not add Supabase — MongoDB Atlas is the only database
-- Do not add Clerk or any third-party auth — NextAuth v5 Credentials only
-- Do not use Upstash Redis or rate limiting — single admin user, not needed
-- Do not add Resend or any email service — no email flows needed
-- Do not add a public registration or signup page
-- Do not use raw hex colors — only Tailwind token classes
-- Do not add gradients — flat color design only
-- Do not use `"use client"` on page-level Server Components
-- Do not store secrets in client-side code or expose R2 credentials to the browser
-- Do not create API routes for content — use Server Actions
+## Planned, not built yet
 
----
+- The new look and section order in DESIGN.md.
+- Animation with GSAP and plain CSS. Check GSAP's licence before adding it. Framer Motion is removed section by section, and Embla with the carousel.
+- Case studies in a side panel and at `/projects/[slug]`, from one component and one content source.
+- A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
+- Tests. There are none today. A browser test will use every section, open each case study and ask the bot a question.
 
-## Current Status
+## Quality checks for every section
 
-**Completed:**
-
-- **Backend & Admin:** Fully integrated MongoDB Atlas with all 4 models. NextAuth v5 Credentials auth is active with `proxy.ts` protecting the dashboard. Cloudflare R2 integration via `@aws-sdk/client-s3` handles image and resume uploads. Full Server Actions (CRUD) deployed for projects, wins, and resumes. Admin dashboard allows complete content management.
-- **Dynamic Content:** Public portfolio dynamically fetches Projects and Hall of Fame (wins) from MongoDB. CV download links dynamically fetch the active resume URL across the Hero, Navbar, and Mobile Menu.
-- **UI & Components:**
-  - `HeroSection`: Integrates `particle-network` and an animated `HeroTypewriter` for dynamic title sequences.
-  - `CursorGlow`: Custom `<canvas>`-based comet trail effect tracking cursor movements with dynamic ambient lighting, layered gradients, and `mixBlendMode: screen`.
-  - `ProjectGrid` & `WinsGrid`: Responsive grids mapping over DB data; projects include `embla-carousel-react` image sliders.
-- **Styling:** Unified deep dark aesthetic (`#0d1117` base) with refined contrast layers across sections (`bg-oxfordBlue/20`, `bg-black/40`, etc.). Larger typography scale in Hero.
-- **SEO & Domain:** Metadata, JSON-LD, OG image, sitemap, and robots fully configured for `talhaahmad.me`.
-- **Animations:** Consistent Framer Motion scroll reveals via the `SectionWrapper` / `SectionItem` pattern.
-
-**To build / Next Steps:**
-
-- Continue iterating on portfolio content via the admin dashboard.
-- Monitor Cloudflare R2 usage and MongoDB performance as assets grow.
-- Add additional interactive micro-animations if desired.
+- [ ] Works by keyboard and at 360px wide
+- [ ] Reduced motion loses nothing
+- [ ] All text is there with scripts off
+- [ ] LCP 2.5s or less, INP 200ms or less, CLS 0.1 or less
+- [ ] First-load JavaScript 200 KB compressed or less
+- [ ] Every image 150 KB or less
+- [ ] `npm run lint` and `npx tsc --noEmit` pass
