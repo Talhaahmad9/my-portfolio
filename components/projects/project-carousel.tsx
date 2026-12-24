@@ -38,7 +38,7 @@ export default function ProjectCarousel({ images, title, imageFit = "cover" }: P
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-t-lg">
-      <div className="h-full w-full" ref={emblaRef}>
+      <div className="h-full w-full" ref={emblaRef} data-carousel>
         <div className="flex h-full w-full touch-pan-y">
           {images.map((img, index) => (
             <div key={index} className="relative h-full w-full flex-[0_0_100%] min-w-0">

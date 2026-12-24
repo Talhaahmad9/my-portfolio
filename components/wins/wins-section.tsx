@@ -9,15 +9,11 @@ interface WinsSectionProps {
 
 export default function WinsSection({ wins }: WinsSectionProps) {
   return (
-    <SectionWrapper id="wins" className="bg-black/40 py-24 px-4 sm:px-6 lg:px-8 border-y border-platinum/10">
+    <SectionWrapper id="recognition" className="relative bg-black/40 py-24 px-4 sm:px-6 lg:px-8 border-y border-platinum/10">
+      <span id="wins" className="absolute top-0" />
       <div className="mx-auto max-w-6xl">
         {/* Heading */}
         <SectionItem>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs font-semibold text-orangeWeb tracking-widest uppercase">
-              04 // RECOGNITION
-            </span>
-          </div>
           <h2 className={typography.sectionTitle}>
             Achievements & Recognition
           </h2>

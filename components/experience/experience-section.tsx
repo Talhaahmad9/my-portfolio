@@ -18,11 +18,6 @@ export default function ExperienceSection({ roles, education }: ExperienceSectio
       <div className="mx-auto max-w-6xl">
         {/* Section Heading */}
         <SectionItem>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs font-semibold text-orangeWeb tracking-widest uppercase">
-              01 // EXPERIENCE
-            </span>
-          </div>
           <h2 className={typography.sectionTitle}>Career History & Education</h2>
           <p className={`mt-3 max-w-2xl ${typography.sectionDescription}`}>
             Structured engineering roles, leadership milestones, and academic foundation.

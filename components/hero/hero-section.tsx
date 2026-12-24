@@ -35,7 +35,7 @@ export default function HeroSection({
   return (
     <SectionWrapper
       id="hero"
-      className="relative overflow-hidden min-h-[90vh] flex flex-col justify-center px-4 py-20 sm:px-6 lg:px-8 bg-transparent"
+      className="relative overflow-hidden min-h-[90vh] flex flex-col justify-center px-4 pt-24 pb-20 sm:px-6 lg:px-8 bg-transparent"
     >
       {/* Subtle structural grid trace */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_right,#e5e5e5_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e5_1px,transparent_1px)] bg-[size:4rem_4rem]" />
@@ -45,13 +45,6 @@ export default function HeroSection({
         {/* Left Column: Primary Hero Content (58%) */}
         <div className="lg:col-span-7 flex flex-col items-start text-left">
           
-          <SectionItem>
-            <div className="mb-4 inline-flex items-center gap-2 rounded border border-orangeWeb/30 bg-orangeWeb/10 px-3 py-1 font-mono text-xs font-semibold text-orangeWeb">
-              <span className="h-2 w-2 rounded-full bg-orangeWeb animate-pulse" />
-              <span>00 // OPERATIONAL PROFILE</span>
-            </div>
-          </SectionItem>
-
           <SectionItem>
             <HeroTypewriter strings={typewriterStrings} />
           </SectionItem>

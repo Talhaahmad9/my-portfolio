@@ -31,11 +31,6 @@ export default function CertificationsSection({
     <SectionWrapper id="certifications" className="py-24 px-4 sm:px-6 lg:px-8 bg-transparent">
       <div className="mx-auto max-w-6xl">
         <SectionItem>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs font-semibold text-orangeWeb tracking-widest uppercase">
-              05 // CERTIFICATIONS
-            </span>
-          </div>
           <h2 className={typography.sectionTitle}>
             Verified Training & Technical Credentials
           </h2>

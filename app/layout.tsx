@@ -1,29 +1,7 @@
 import type { Metadata } from "next";
 import { toJsonLd } from "@/lib/json-ld";
-import { Geist_Mono, Instrument_Sans, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import PageTransition from "@/components/shared/page-transition";
-import BackToTop from "@/components/shared/back-to-top";
-
-// ─── Fonts ────────────────────────────────────────────────────────────────────
-const bodyFont = Instrument_Sans({
-  variable: "--font-body",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const headingFont = Space_Grotesk({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 import { getCanonicalSiteSeo } from "@/lib/public/site-settings";
 
@@ -110,18 +88,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="motion-safe:scroll-smooth">
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toJsonLd(personSchema) }}
         />
       </head>
-      <body
-        className={`${bodyFont.variable} ${headingFont.variable} ${geistMono.variable} relative overflow-x-hidden bg-[#0d1117] text-white antialiased`}
-      >
-        <PageTransition>{children}</PageTransition>
-        <BackToTop />
+      <body className="relative overflow-x-hidden bg-[#0d1117] text-white antialiased">
+        {children}
         <Analytics />
       </body>
     </html>

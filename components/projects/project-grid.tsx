@@ -10,16 +10,13 @@ export default function ProjectGrid({ projects }: { projects: PublicProject[] })
   const useShowcase = projects.length > 3;
 
   return (
-    <SectionWrapper id="projects" className="bg-black/40 py-24 px-6">
+    <SectionWrapper id="work" className="relative bg-black/40 py-24 px-6">
+      {/* Old address: the hero button saved in the database points here. */}
+      <span id="projects" className="absolute top-0" />
       <div className="mx-auto max-w-6xl">
 
         {/* Heading */}
         <SectionItem>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs font-semibold text-orangeWeb tracking-widest uppercase">
-              03 // SELECTED WORK
-            </span>
-          </div>
           <h2 className={typography.sectionTitle}>
             Featured Projects & Case Studies
           </h2>

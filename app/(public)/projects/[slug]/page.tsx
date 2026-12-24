@@ -98,12 +98,12 @@ export default async function CaseStudyPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-4xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16">
         
         {/* Top Navigation */}
         <div className="mb-8 flex items-center justify-between">
           <Link
-            href="/#projects"
+            href="/#work"
             className="inline-flex items-center gap-2 text-sm font-medium text-platinum transition-colors hover:text-orangeWeb"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -335,7 +335,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
           <footer className="mt-8 border-t border-platinum/10 pt-6">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <Link
-                href="/#projects"
+                href="/#work"
                 className="inline-flex items-center gap-2 text-xs font-medium text-platinum/70 hover:text-white transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

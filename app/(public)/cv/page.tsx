@@ -97,7 +97,7 @@ export default async function CvPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 print:max-w-none print:px-0 print:py-0">
+      <div className="mx-auto max-w-4xl px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-16 print:max-w-none print:px-0 print:py-0">
         
         {/* Top Bar / Navigation (Hidden in Print) */}
         <div className="mb-8 flex items-center justify-between print:hidden">

@@ -45,11 +45,6 @@ export default function AboutSection({
 
         {/* Section heading */}
         <SectionItem>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="font-mono text-xs font-semibold text-orangeWeb tracking-widest uppercase">
-              02 // ABOUT
-            </span>
-          </div>
           <h2 className={typography.sectionTitle}>{aboutHeading}</h2>
         </SectionItem>
 

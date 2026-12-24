@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, FolderGit2, Mail } from "lucide-react";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/config";
 import SectionWrapper, { SectionItem } from "@/components/shared/section-wrapper";
@@ -44,11 +45,6 @@ export default function Footer({ email = EMAIL, socials, copyrightText }: Footer
     >
       <div className="mx-auto max-w-2xl text-center">
         <SectionItem>
-          <div className="mb-2 flex items-center justify-center gap-2">
-            <span className="font-mono text-xs font-semibold text-orangeWeb tracking-widest uppercase">
-              06 // CONTACT
-            </span>
-          </div>
           <h2 className={typography.sectionTitle}>
             Initiate Connection
           </h2>
@@ -73,7 +69,7 @@ export default function Footer({ email = EMAIL, socials, copyrightText }: Footer
 
         {/* Social row */}
         <SectionItem>
-          <nav className="mt-10 flex items-center justify-center gap-8">
+          <nav className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
             {renderedSocials.map(({ label, href, external, icon: Icon }) => (
               <a
                 key={label}
@@ -85,6 +81,9 @@ export default function Footer({ email = EMAIL, socials, copyrightText }: Footer
                 {label}
               </a>
             ))}
+            <Link href="/cv" className="text-sm text-platinum transition-colors hover:text-orangeWeb">
+              CV
+            </Link>
           </nav>
         </SectionItem>
 

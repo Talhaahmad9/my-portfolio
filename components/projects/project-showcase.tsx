@@ -127,7 +127,7 @@ export default function ProjectShowcase({ projects }: ProjectShowcaseProps) {
       </p>
 
       <div className="relative">
-        <div className="overflow-hidden" ref={emblaRef}>
+        <div className="overflow-hidden" ref={emblaRef} data-carousel>
           <div className="flex touch-pan-y">
             {slides.map((slide, slideIndex) => (
               <div
