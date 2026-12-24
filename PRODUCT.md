@@ -43,7 +43,7 @@ A Computer Science student who builds web apps from the first screen to the serv
 
 ## Evidence on Hand
 
-Six projects, in the Work list. Each has its own looping drawing and case study.
+Six projects, in the Work list. Each has its own looping drawing. The first release has three case studies: Market Mayhem, Simulation Engine and Vestra.
 
 | Project | What may be said |
 | --- | --- |
