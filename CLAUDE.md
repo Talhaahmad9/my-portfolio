@@ -30,20 +30,30 @@ The site is being redesigned. [PRODUCT.md](PRODUCT.md) says who it is for and wh
 
 ## Stack today
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Motion, Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts are Space Grotesk, Instrument Sans and Geist Mono through `next/font`.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Motion, Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts load through `next/font`: Schibsted Grotesk and Patrick Hand on public pages, Space Grotesk and Instrument Sans in the admin panel.
 
 ## Folder map
 
-- `app/`: public pages (`/`, `/projects/[slug]`, `/certificates/[publicId]`, `/cv`), admin (`/admin`, `/admin/dashboard/*`), `sitemap.ts`, `robots.ts`
+- `app/(public)/`: public pages (`/`, `/projects/[slug]`, `/certificates/[publicId]`, `/cv`) and their layout
+- `app/admin/`: the admin panel (`/admin`, `/admin/dashboard/*`) and its layout
+- `app/`: the root layout, `globals.css`, `sitemap.ts`, `robots.ts`
 - `app/api/`: only `auth/[...nextauth]` and `resume/download`
 - `actions/`: Server Actions, one file per content type
-- `components/`: public parts by section, `admin/`, `shared/`, `effects/` (the cursor smoke)
+- `components/`: public parts by section, `navigation/` (the header), `admin/`, `shared/` (button link, section and section heading), `effects/` (the cursor smoke)
 - `lib/public/`: reads for public pages
 - `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers
 - `lib/db/`: `mongo.ts` and `models/`
 - `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `validate.ts`, `sanitize.ts`
 - `proxy.ts`: the Next.js middleware file
 - `types/`, `utils/`
+
+## Layouts
+
+- The root layout holds only the page shell, metadata, JSON-LD and analytics.
+- `app/(public)/layout.tsx` loads the public fonts and adds the skip link and header. Anything for public pages only, such as the bot, goes here or below, never in the root layout.
+- `app/admin/layout.tsx` loads the admin fonts.
+- Each layout sets the font family on the element that carries its font variables.
+- The 404 page sits outside both.
 
 ## Server and client
 
@@ -122,7 +132,7 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look and section order in DESIGN.md.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons and section order are built.
 - Animation with GSAP and plain CSS. Framer Motion is removed section by section, and Embla with the carousel.
 - Case studies in a side panel and at `/projects/[slug]`, from one component and one content source.
 - A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.

@@ -120,6 +120,7 @@ This is the approved redesign. It is not what the current site looks like. The s
 3. **The chat labels its answers.** The preview calls itself an AI and says its answers come from notes. Say plainly that the answers are written in advance.
 4. **Dots and reduced motion.** In the preview the score dots still move away from the cursor. With reduced motion they stay put.
 5. **Dimmed tools and projects.** The preview dims the unselected ones to 34% opacity. Build 50%, so they meet AA.
+6. **Header opacity.** The preview's header is about 65% opaque. Build 80%, keeping the blur, so links stay readable when a white screenshot passes under it.
 
 ## Overview
 
