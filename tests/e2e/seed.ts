@@ -1,0 +1,117 @@
+// Fills the throwaway database. tests/e2e/tsconfig.json lets "server-only" load here.
+import mongoose from "mongoose";
+import { AwardModel } from "@/lib/db/models/Award";
+import { CertificationModel } from "@/lib/db/models/Certification";
+import { EducationModel } from "@/lib/db/models/Education";
+import { ProjectModel } from "@/lib/db/models/Project";
+import { RoleModel } from "@/lib/db/models/Role";
+import { SiteSettingsModel } from "@/lib/db/models/SiteSettings";
+import { SkillModel } from "@/lib/db/models/Skill";
+import { UserModel } from "@/lib/db/models/User";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./env";
+import { assertSafeMongoUri, TEST_DB_HOST, TEST_DB_NAME } from "./safety";
+
+// Fixed IDs, so pages built from one seed match the database of the next.
+const id = (n: number) => new mongoose.Types.ObjectId(n.toString(16).padStart(24, "0"));
+const published = "published" as const;
+
+export async function seed(uri: string, marker: string): Promise<void> {
+  await mongoose.connect(assertSafeMongoUri(uri));
+  try {
+    const { host, name } = mongoose.connection;
+    if (host !== TEST_DB_HOST || name !== TEST_DB_NAME) {
+      throw new Error("Refused to seed: connected to the wrong database.");
+    }
+
+    await UserModel.create({ _id: id(1), email: ADMIN_EMAIL, password: ADMIN_PASSWORD, role: "admin" });
+
+    await SiteSettingsModel.create({
+      _id: id(2),
+      key: "main",
+      identity: { fullName: "Talha Ahmad", headline: "Computer Science Student", location: "Karachi, Pakistan", avatarUrl: "/avatar.png" },
+      hero: {
+        greeting: "Hello, I'm",
+        title: "Web Developer",
+        subtitle: "I build web apps from the first screen to the server, and put AI features inside them.",
+        ctaPrimaryText: "Email me",
+        ctaPrimaryHref: "mailto:talha@talhaahmad.me",
+        ctaSecondaryText: "View my work",
+        ctaSecondaryHref: "#projects",
+      },
+      about: { bioParagraphs: ["I am studying BS Computer Science at IoBM."], corePillars: ["Web apps"] },
+      contact: { email: "talha@talhaahmad.me", availabilityStatus: "Open to projects", preferredMethod: "Email" },
+      socials: [{ platform: "GitHub", url: "https://github.com/Talhaahmad9" }],
+      footer: { copyrightText: "Talha Ahmad" },
+    });
+
+    await SkillModel.create([
+      { _id: id(3), name: "Python", slug: "python", category: "backend", publicationStatus: published },
+      // Draft, so it shows only in the admin panel of the server using this database.
+      { _id: id(4), name: marker, slug: marker, category: "backend", publicationStatus: "draft" },
+    ]);
+
+    await ProjectModel.create([
+      {
+        _id: id(5),
+        title: "Market Mayhem",
+        slug: "market-mayhem",
+        shortDescription: "A stock trading game for one six-day event in April 2026.",
+        longDescription: "Over 12 teams and 60 to 70 players took part.",
+        outcomes: ["Ran for one six-day event."],
+        publicationStatus: published,
+      },
+      {
+        _id: id(6),
+        title: "LLM Project Generator",
+        slug: "llm-project-generator",
+        shortDescription: "A Python package on PyPI that sets up a tested chatbot project with one command.",
+        skillIds: [id(3)],
+        displayOrder: 1,
+        publicationStatus: published,
+      },
+    ]);
+
+    await RoleModel.create({
+      _id: id(7),
+      roleTitle: "Director, Modules and Operations",
+      organization: "TechNova",
+      category: "leadership",
+      startDate: new Date("2026-03-01"),
+      startDatePrecision: "month",
+      endDate: new Date("2026-08-01"),
+      endDatePrecision: "month",
+      summary: "Director, Modules and Operations.",
+      publicationStatus: published,
+    });
+
+    await EducationModel.create({
+      _id: id(8),
+      institution: "IoBM",
+      degree: "BS Computer Science",
+      endDate: new Date("2027-01-01"),
+      endDatePrecision: "year",
+      isCurrent: true,
+      publicationStatus: published,
+    });
+
+    await AwardModel.create({
+      _id: id(9),
+      title: "Guilty By Data, DevDay 2026",
+      issuer: "FAST-NUCES Karachi",
+      placement: "1st place",
+      score: "836 of 1,000",
+      date: new Date("2026-04-01"),
+      publicationStatus: published,
+    });
+
+    await CertificationModel.create({
+      _id: id(10),
+      name: "React",
+      issuer: "Udemy",
+      publicId: "e2e-react",
+      publicationStatus: published,
+    });
+  } finally {
+    await mongoose.disconnect();
+  }
+}

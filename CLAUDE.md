@@ -15,7 +15,18 @@ The site is being redesigned. [PRODUCT.md](PRODUCT.md) says who it is for and wh
 | `npm run start` | Serve the build |
 | `npm run lint` | ESLint |
 | `npx tsc --noEmit` | Type check |
+| `npm test` | Unit tests (Vitest, `tests/unit/`) |
+| `npm run test:e2e` | Test build and browser tests (Playwright, `tests/e2e/`). Replaces `.next`, so run `npm run build` again before `npm run start` |
+| `npm run build:test` then `npm run test:e2e:run` | The same in two steps, as CI does it |
 | `npm run seed` | Create the admin user. The script is private and not in the repo (`/scripts` is ignored) |
+
+## Live data warning
+
+**Local work and previews use the live database and storage.** Anything saved, deleted or uploaded in `npm run dev`, `npm run start` or a preview happens on the real site. Only the tests may create or delete data: they use their own throwaway database on this machine and made-up values for every variable.
+
+- The first browser tests need a one-time `npx playwright install chromium`.
+- A new environment variable needs a made-up value in `tests/e2e/env.ts`, or the tests stop.
+- Do not weaken the database guard in `tests/e2e/safety.ts`.
 
 ## Stack today
 
@@ -112,10 +123,10 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 ## Planned, not built yet
 
 - The new look and section order in DESIGN.md.
-- Animation with GSAP and plain CSS. Check GSAP's licence before adding it. Framer Motion is removed section by section, and Embla with the carousel.
+- Animation with GSAP and plain CSS. Framer Motion is removed section by section, and Embla with the carousel.
 - Case studies in a side panel and at `/projects/[slug]`, from one component and one content source.
 - A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
-- Tests. There are none today. A browser test will use every section, open each case study and ask the bot a question.
+- More browser tests. One will use every section, open each case study and ask the bot a question.
 
 ## Quality checks for every section
 
