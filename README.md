@@ -30,7 +30,7 @@ In short: this is a full-stack portfolio platform designed to be maintainable, s
 ## Live Links
 
 - Domain: https://talhaahmad.me
-- Repository: https://github.com/Talhaahmad9/portfolio
+- Repository: https://github.com/Talhaahmad9/my-portfolio
 - Deployment: Vercel
 
 ---
@@ -85,20 +85,28 @@ The platform relies on the following MongoDB collections:
 ### Design Principles
 
 - **No Data Duplication:** Instead of inline skills string arrays, models use relational `skillIds` pointing to the canonical `Skill` model.
-- **Strict Publication Status:** All entities have a `publicationStatus` (`draft`, `published`, `archived`) allowing safe staging of content.
-- **Data Validation:** Zod validates every incoming request, ensuring only clean and strictly-typed data enters the database.
+- **Strict Publication Status:** Content entities have a `publicationStatus` (`draft`, `published`, `archived`) allowing safe staging of content.
+- **Data Validation:** Zod validates the input of most Server Actions. Some older archive and delete actions still check the ID by hand.
 
 ---
 
 ## Media Pipeline (Cloudflare R2)
 
-For project thumbnails, banners, and CV PDFs:
+For project images, certificate files and CV PDFs:
 
 1. Admin selects a file in the UI.
 2. Client submits `FormData` to a Server Action.
-3. Server Action verifies auth, parses the payload, and streams it to Cloudflare R2 via AWS SDK.
+3. Server Action verifies the admin role, checks the size and the file type, and uploads it to Cloudflare R2 with the AWS SDK.
 4. Public R2 URL is returned and persisted directly onto the relevant MongoDB document (`thumbnailUrl`, `mediaUrl`, etc).
 5. Next.js cache is revalidated.
+
+One upload is 4 MB at most, counting all its files. The type is read from the file's first bytes, not its name:
+
+| Upload | Allowed types |
+|---|---|
+| Project images | JPG, PNG, WebP, AVIF |
+| Certificate files | JPG, PNG, WebP, PDF |
+| Resume | PDF |
 
 *Note: Legacy `MediaAsset` model tracking was deprecated in favor of storing URLs directly on canonical records to simplify the data lifecycle.*
 
@@ -150,6 +158,8 @@ Open http://localhost:3000
 npm run seed
 ```
 
+The seed script is kept private and is not in the repository.
+
 ---
 
 ## Available Scripts
@@ -160,16 +170,18 @@ npm run seed
 | `npm run build` | Build production app |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
-| `npm run seed` | Seed default admin user |
+| `npm run seed` | Seed default admin user (the script is private and not in the repository) |
 
 ---
 
 ## Security Notes
 
-1. Dashboard routes are deeply protected through Next.js middleware and `requireAdmin` server-side helpers.
-2. All mutating actions verify session and database-level permissions first.
-3. Zod validation completely rejects malformed payloads and handles sanitization.
-4. Storage credentials and database URIs remain strictly server-only.
+1. Dashboard routes are protected by `proxy.ts`, and admin reads and actions check the admin role again beside the data.
+2. The role is read from the signed session. Sessions end after 24 hours without use.
+3. Login attempts are limited to 5 for one IP and email, and 20 for one IP, in 15 minutes.
+4. Zod validates input, and `lib/sanitize.ts` normalizes text before it is stored.
+5. Security headers, including a Content-Security-Policy, are set in `next.config.ts`.
+6. Storage credentials and database URIs remain strictly server-only.
 
 ---
 
