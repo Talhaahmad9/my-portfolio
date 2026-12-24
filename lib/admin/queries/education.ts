@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { EducationModel, IEducation } from "@/lib/db/models/Education";
 import { DatePrecision, PublicationStatus } from "@/lib/cms/types";
@@ -26,6 +28,7 @@ export interface PlainEducation {
 }
 
 export async function getCanonicalEducation(): Promise<PlainEducation[]> {
+  await requireAdmin();
   await connectDB();
 
   const docs = await EducationModel.find()

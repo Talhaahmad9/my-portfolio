@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { SiteSettingsModel, ISiteSettings } from "@/lib/db/models/SiteSettings";
 
@@ -58,6 +60,7 @@ export interface PlainSiteSettings {
 }
 
 export async function getCanonicalSiteSettings(): Promise<PlainSiteSettings | null> {
+  await requireAdmin();
   await connectDB();
 
   const doc = await SiteSettingsModel.findOne({ key: "main" }).lean<ISiteSettings>();

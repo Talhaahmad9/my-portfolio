@@ -1,16 +1,11 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getProjects } from "@/actions/projects";
+import { requireAdminPage } from "@/lib/admin/require-admin";
+import { getProjects } from "@/lib/admin/queries/projects";
 import { getCanonicalSkills } from "@/lib/admin/queries/skills";
 import { getCanonicalRoles } from "@/lib/admin/queries/roles";
 import ProjectsTab from "@/components/admin/ProjectsTab";
 
 export default async function ProjectsPage() {
-  const session = await auth();
-
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const [projects, skills, rolesRes] = await Promise.all([
     getProjects(),

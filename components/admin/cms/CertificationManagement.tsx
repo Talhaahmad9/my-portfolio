@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlainCertification } from "@/lib/admin/queries/achievements";
+import type { PlainCertification } from "@/lib/admin/queries/achievements";
 import { PublicationStatus } from "@/lib/cms/types";
 import { createCertification, updateCertification, archiveCertification, deleteCertification, uploadCertificationMedia, removeCertificationMedia } from "@/actions/certifications";
 import { RelationshipMultiSelect, SelectOption } from "@/components/admin/cms/RelationshipSelect";

@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { EventModel, IEvent } from "@/lib/db/models/Event";
 import { ProjectModel, IProject } from "@/lib/db/models/Project";
@@ -34,6 +36,7 @@ export async function getCanonicalEvents(): Promise<{
   events: PlainEvent[];
   unresolvedRefs: { projects: number; roles: number; skills: number };
 }> {
+  await requireAdmin();
   await connectDB();
 
   const eventDocs = await EventModel.find()

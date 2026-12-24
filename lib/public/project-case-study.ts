@@ -1,3 +1,4 @@
+import "server-only";
 import { connectDB } from "@/lib/db/mongo";
 import { ProjectModel, IProject, ITechnicalDecision, ITechnicalChallenge, IMetric } from "@/lib/db/models/Project";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";

@@ -1,3 +1,4 @@
+import "server-only";
 import { connectDB } from "@/lib/db/mongo";
 import { RoleModel, IRole } from "@/lib/db/models/Role";
 import { EducationModel, IEducation } from "@/lib/db/models/Education";

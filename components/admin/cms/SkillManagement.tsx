@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlainSkill } from "@/lib/admin/queries/skills";
+import type { PlainSkill } from "@/lib/admin/queries/skills";
 import { createSkill, updateSkill, archiveSkill, deleteSkill, ActionResult } from "@/actions/skills";
 import { PublicationBadge } from "@/components/admin/cms/PublicationBadge";
 import { FeaturedBadge } from "@/components/admin/cms/FeaturedBadge";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlainAward } from "@/lib/admin/queries/achievements";
+import type { PlainAward } from "@/lib/admin/queries/achievements";
 import { AwardType, PublicationStatus } from "@/lib/cms/types";
 import { createAward, updateAward, archiveAward, deleteAward } from "@/actions/awards";
 import {

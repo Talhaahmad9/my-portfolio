@@ -1,8 +1,10 @@
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getCanonicalEducation } from "@/lib/admin/queries/education";
 import { EducationManagement } from "@/components/admin/cms/EducationManagement";
 import { GraduationCap } from "lucide-react";
 
 export default async function AdminEducationPage() {
+  await requireAdminPage();
   const education = await getCanonicalEducation();
 
   return (

@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { ProjectModel } from "@/lib/db/models/Project";
 import { SkillModel } from "@/lib/db/models/Skill";
@@ -20,6 +22,7 @@ export interface CmsOverviewStats {
 }
 
 export async function getOverviewStats(): Promise<CmsOverviewStats> {
+  await requireAdmin();
   await connectDB();
 
   const [

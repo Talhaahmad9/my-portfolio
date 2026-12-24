@@ -1,9 +1,11 @@
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getCanonicalRoles } from "@/lib/admin/queries/roles";
 import { getCanonicalSkills } from "@/lib/admin/queries/skills";
 import { RoleManagement } from "@/components/admin/cms/RoleManagement";
 import { Briefcase, AlertCircle } from "lucide-react";
 
 export default async function AdminRolesPage() {
+  await requireAdminPage();
   const { roles, unresolvedSkillRefs } = await getCanonicalRoles();
   const skills = await getCanonicalSkills();
 

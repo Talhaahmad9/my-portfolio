@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { AwardModel, IAward } from "@/lib/db/models/Award";
 import { CertificationModel, ICertificationEntity } from "@/lib/db/models/Certification";
@@ -60,6 +62,7 @@ export async function getCanonicalAwards(): Promise<{
   awards: PlainAward[];
   unresolvedRefs: { projects: number; events: number; skills: number };
 }> {
+  await requireAdmin();
   await connectDB();
 
   const awardDocs = await AwardModel.find()
@@ -178,6 +181,7 @@ export async function getCanonicalCertifications(): Promise<{
   certifications: PlainCertification[];
   unresolvedSkillRefs: number;
 }> {
+  await requireAdmin();
   await connectDB();
 
   const certDocs = await CertificationModel.find()

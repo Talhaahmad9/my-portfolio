@@ -1,3 +1,4 @@
+import "server-only";
 import { connectDB } from "@/lib/db/mongo";
 import { SiteSettingsModel, ISiteSettings } from "@/lib/db/models/SiteSettings";
 

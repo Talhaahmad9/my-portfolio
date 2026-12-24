@@ -1,3 +1,5 @@
+import "server-only";
+import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";
 import { PublicationStatus } from "@/lib/cms/types";
@@ -16,6 +18,7 @@ export interface PlainSkill {
 }
 
 export async function getCanonicalSkills(): Promise<PlainSkill[]> {
+  await requireAdmin();
   await connectDB();
 
   const docs = await SkillModel.find()

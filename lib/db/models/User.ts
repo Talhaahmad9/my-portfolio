@@ -1,6 +1,6 @@
+import "server-only";
 import mongoose, { Document, Model, Schema } from "mongoose";
 import bcrypt from "bcryptjs";
-import { connectDB } from "@/lib/db/mongo";
 
 export interface IUser extends Document {
   email: string;
@@ -30,8 +30,6 @@ UserSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
 });
-
-await connectDB();
 
 export const UserModel: Model<IUser> =
   (mongoose.models.User as Model<IUser>) ??

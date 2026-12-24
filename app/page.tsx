@@ -9,7 +9,7 @@ import Footer        from "@/components/contact/footer";
 
 import ExperienceSection from "@/components/experience/experience-section";
 
-import { getActiveResume } from "@/actions/resume";
+import { getActiveResume } from "@/lib/public/resume";
 import { getCanonicalSiteSettings, getCanonicalSiteSeo } from "@/lib/public/site-settings";
 import { getPublishedProjectsForPublic } from "@/lib/public/projects";
 import { getPublishedAwardsForPublic } from "@/lib/public/awards";

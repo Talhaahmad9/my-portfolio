@@ -1,15 +1,11 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import Link from "next/link";
 import { Briefcase, GraduationCap, ArrowRight } from "lucide-react";
 import { getCanonicalRoles } from "@/lib/admin/queries/roles";
 import { getCanonicalEducation } from "@/lib/admin/queries/education";
 
 export default async function ExperiencePage() {
-  const session = await auth();
-  if (!session?.user) {
-    redirect("/admin");
-  }
+  await requireAdminPage();
 
   const [{ roles }, education] = await Promise.all([
     getCanonicalRoles(),

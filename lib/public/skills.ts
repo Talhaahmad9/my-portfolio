@@ -1,3 +1,4 @@
+import "server-only";
 import { connectDB } from "@/lib/db/mongo";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";
 import { Types } from "mongoose";

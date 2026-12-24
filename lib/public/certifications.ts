@@ -1,3 +1,4 @@
+import "server-only";
 import { connectDB } from "@/lib/db/mongo";
 import { CertificationModel, ICertificationEntity } from "@/lib/db/models/Certification";
 import { Types } from "mongoose";

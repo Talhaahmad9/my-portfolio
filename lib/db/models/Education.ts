@@ -1,3 +1,4 @@
+import "server-only";
 import mongoose, { Document, Model, Schema } from "mongoose";
 import { DatePrecision, PublicationStatus } from "@/lib/cms/types";
 
