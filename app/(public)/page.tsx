@@ -76,7 +76,6 @@ export default async function Home() {
           name={siteContent.identity.fullName}
           roles={heroTypewriterStrings}
           tagline={siteContent.hero.subtitle}
-          avatarUrl={siteContent.identity.avatarUrl || "/avatar.png"}
           location={siteContent.identity.location}
           ctaPrimaryText={siteContent.hero.ctaPrimaryText}
           ctaPrimaryHref={siteContent.hero.ctaPrimaryHref}

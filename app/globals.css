@@ -132,6 +132,17 @@ html:has(.public-site) {
   scroll-padding-top: 88px;
 }
 
+/* The hero drawing before it starts: only Talha at the laptop, looking down. The server's still picture stays for reduced motion and scripts off. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-drawing="waiting"] [data-story] {
+    visibility: hidden;
+  }
+
+  [data-drawing="waiting"] [data-look] {
+    transform: translate(0, 9px);
+  }
+}
+
 /* ─── Custom scrollbar ───────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;
