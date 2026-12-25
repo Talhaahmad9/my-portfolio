@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { loads, noWebGl, setHidden } from "./helpers";
 
 const ROLES = ["Web Developer", "Next.js Developer", "Frontend Developer", "Backend Developer"];
 const TIME = /^\d{1,2}:\d{2}\s(AM|PM) in Karachi$/;
@@ -12,39 +13,23 @@ const name = (page: Page) => page.getByRole("heading", { level: 1, name: "Talha 
 /** Where everything outside the name is, to show that nothing moved. */
 const around = (page: Page) =>
   page.evaluate(() =>
-    Array.from(document.querySelectorAll("#hero p, #hero a, #hero img, #work")).map((el) => {
+    Array.from(document.querySelectorAll("#hero p, #hero a, #hero [data-drawing], #work")).map((el) => {
       const { x, y, width, height } = el.getBoundingClientRect();
       return [x, y + window.scrollY, width, height].map(Math.round).join(",");
     }),
   );
 
-/** True when a script that came down holds the smoke's shaders. */
-async function loadsSmoke(page: Page): Promise<boolean> {
-  const bodies: Promise<string>[] = [];
-  page.on("response", (response) => {
-    if (response.url().endsWith(".js") && response.ok()) bodies.push(response.text());
-  });
-  await page.goto("/", { waitUntil: "networkidle" });
-  return (await Promise.all(bodies)).some((body) => body.includes("uDivergence"));
-}
-
-/** Also used under a fake clock, where every smoke frame would be run too and time the test out. */
-const noWebGl = (page: Page) =>
-  page.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: unknown) {
-      return type.includes("webgl") ? null : get.call(this, type, options);
-    } as typeof get;
-  });
+/** A string only the smoke's shaders hold. */
+const SMOKE = "uDivergence";
 
 test("the smoke is loaded and drawn when motion is allowed", async ({ page }) => {
-  expect(await loadsSmoke(page)).toBe(true);
+  expect(await loads(page, SMOKE)).toBe(true);
   await expect(page.locator("canvas#fluid")).toHaveCount(1);
 });
 
 test("reduced motion shows the first role, still, and loads no smoke", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await loadsSmoke(page)).toBe(false);
+  expect(await loads(page, SMOKE)).toBe(false);
   await expect(page.locator("canvas#fluid")).toHaveCount(0);
   await page.waitForTimeout(2500);
   await expect(typed(page)).toHaveText(ROLES[0]);
@@ -75,7 +60,7 @@ for (const width of [360, 1366]) {
 
     const positions = () =>
       page.evaluate(() =>
-        Array.from(document.querySelectorAll("#hero h1 + p ~ *, #hero h1 + p ~ * a, #hero img"), (el) =>
+        Array.from(document.querySelectorAll("#hero h1 + p ~ *, #hero h1 + p ~ * a, #hero [data-drawing]"), (el) =>
           Math.round(el.getBoundingClientRect().y),
         ).join(),
       );
@@ -143,13 +128,6 @@ test("the hero row links work", async ({ page }) => {
   await hero.getByRole("link", { name: "Resume" }).click();
   await expect(page).toHaveURL(/\/cv$/);
 });
-
-/** Headless tabs never really hide, so the page is told it has. */
-const setHidden = (page: Page, hidden: boolean) =>
-  page.evaluate((value) => {
-    Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
-    document.dispatchEvent(new Event("visibilitychange"));
-  }, hidden);
 
 test("the typewriter, name effect and clock stop in a hidden tab and start again", async ({ page }) => {
   await noWebGl(page);

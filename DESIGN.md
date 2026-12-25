@@ -123,6 +123,7 @@ This is the approved redesign. It is not what the current site looks like. The s
 6. **Header opacity.** The preview's header is about 65% opaque. Build 80%, keeping the blur, so links stay readable when a white screenshot passes under it.
 7. **Clock and links row.** The preview uses the soft text colour. Build `text`, which is far easier to read over the smoke.
 8. **Shadow over the smoke.** The greeting, role, sentence and clock and links row have a soft shadow in the page colour (`text-shadow-over-smoke`), so they stay readable over bright smoke. The name and buttons do not.
+9. **The blink.** The preview holds the eyes shut for 2.7s between blinks. Build a quick blink (0.07s to close, 0.07s to open), then 2.7s with the eyes open, starting with the wait.
 
 ## Overview
 

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import ButtonLink from "@/components/shared/button-link";
 import { GITHUB_URL, LINKEDIN_URL } from "@/lib/config";
+import HeroDrawing from "./hero-drawing";
 import HeroName from "./hero-name";
 import HeroTypewriter from "./hero-typewriter";
 import KarachiClock from "./karachi-clock";
@@ -11,7 +11,6 @@ interface HeroSectionProps {
   name: string;
   roles: string[];
   tagline: string;
-  avatarUrl: string;
   location: string;
   ctaPrimaryText: string;
   ctaPrimaryHref: string;
@@ -63,16 +62,7 @@ export default function HeroSection(props: HeroSectionProps) {
           </div>
         </div>
 
-        {/* The drawing takes this space in the next step. */}
-        <Image
-          src={props.avatarUrl}
-          alt={`${props.name}, drawn smiling behind a laptop`}
-          width={1024}
-          height={1024}
-          sizes="(min-width: 1021px) 420px, 280px"
-          loading="eager"
-          className="mx-auto h-auto w-full max-w-[280px] min-[1021px]:max-w-[420px]"
-        />
+        <HeroDrawing />
       </div>
     </section>
   );
