@@ -27,6 +27,8 @@ export interface Fbo {
   texelSizeX: number;
   texelSizeY: number;
   attach(unit: number): number;
+  /** Frees the texture and framebuffer. */
+  dispose(): void;
 }
 
 export interface DoubleFbo {
@@ -166,6 +168,10 @@ export function createFbo({ gl, texType }: GlSupport, w: number, h: number, { in
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       return unit;
+    },
+    dispose() {
+      gl.deleteFramebuffer(fbo);
+      gl.deleteTexture(texture);
     },
   };
 }

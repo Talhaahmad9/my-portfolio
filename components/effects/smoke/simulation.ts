@@ -69,6 +69,8 @@ export function createSimulation(support: GlSupport, config: SmokeSettings): Sim
     copy.bind();
     gl.uniform1i(copy.uniforms.uTexture, target.read.attach(0));
     blit(read);
+    target.read.dispose();
+    target.write.dispose();
     target.read = read;
     target.write = createFbo(support, w, h, format, filtering);
     target.width = w;
@@ -89,6 +91,8 @@ export function createSimulation(support: GlSupport, config: SmokeSettings): Sim
     } else {
       resizeDoubleFbo(dye, dyeSize.width, dyeSize.height, rgba, filtering);
       resizeDoubleFbo(velocity, simSize.width, simSize.height, rg, filtering);
+      // These hold nothing worth keeping, and are made again below.
+      [divergence, curl, pressure.read, pressure.write].forEach((buffer) => buffer.dispose());
     }
     divergence = createFbo(support, simSize.width, simSize.height, r, gl.NEAREST);
     curl = createFbo(support, simSize.width, simSize.height, r, gl.NEAREST);

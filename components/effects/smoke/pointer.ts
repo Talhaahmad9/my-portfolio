@@ -55,8 +55,9 @@ export function createPointer(canvas: HTMLCanvasElement, config: SmokeSettings, 
 
   return {
     listen() {
-      if (isTouch) window.addEventListener("touchmove", onTouch, { passive: true });
-      else window.addEventListener("mousemove", onMouse);
+      window.addEventListener("touchmove", onTouch, { passive: true });
+      // Not on phones: they send made-up mouse events after a tap.
+      if (!isTouch) window.addEventListener("mousemove", onMouse);
       return () => {
         window.removeEventListener("touchmove", onTouch);
         window.removeEventListener("mousemove", onMouse);

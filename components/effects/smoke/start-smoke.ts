@@ -5,7 +5,8 @@ import { smokeSettings, toCanvasPixels } from "./settings";
 import { createSimulation } from "./simulation";
 
 export function startSmoke(host: HTMLElement): () => void {
-  const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches || "ontouchstart" in window;
+  // The main pointer decides: a laptop with a touchscreen is still a laptop.
+  const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
   const config = smokeSettings(isTouch);
 
   const canvas = document.createElement("canvas");
