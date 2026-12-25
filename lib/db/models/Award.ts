@@ -8,6 +8,8 @@ export interface IAward extends Document {
   issuer?: string;
   placement?: string;
   score?: string;
+  scoreValue?: number;
+  scoreMax?: number;
   date: Date;
   summary?: string;
   description?: string;
@@ -34,6 +36,8 @@ const AwardSchema = new Schema<IAward>(
     issuer: { type: String, trim: true },
     placement: { type: String, trim: true },
     score: { type: String, trim: true },
+    scoreValue: { type: Number },
+    scoreMax: { type: Number },
     date: { type: Date, required: true },
     summary: { type: String, trim: true },
     description: { type: String, trim: true },
