@@ -104,6 +104,7 @@ describe("text", () => {
       a: "1st place, Guilty By Data",
       plain: "Guilty By Data",
     });
-    expect(entries.find((e) => e.id === "a")!.title).toBe(award.title);
+    expect(entries.find((e) => e.id === "a")!.title).toBe("1st place, Guilty By Data, DevDay 2026");
+    expect(entries.find((e) => e.id === "plain")!.title).toBe(award.title);
   });
 });

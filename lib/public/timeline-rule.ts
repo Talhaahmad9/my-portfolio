@@ -86,7 +86,7 @@ export function buildTimeline(sources: TimelineSources, formatDates: (record: Ti
     ...sources.awards.map((award) => ({
       ...dated({ _id: award._id, summary: award.summary, startDate: award.date, startDatePrecision: "month" }),
       label: award.placement ? `${award.placement}, ${beforeComma(award.title)}` : beforeComma(award.title),
-      title: award.title,
+      title: award.placement ? `${award.placement}, ${award.title}` : award.title,
       by: award.issuer || undefined,
       kind: "award",
     })),

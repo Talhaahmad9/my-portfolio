@@ -82,7 +82,7 @@ export default function Timeline({ entries, years, year: opening }: TimelineData
                   type="button"
                   aria-pressed={option === year}
                   onClick={() => setYear(option)}
-                  className="min-h-11 rounded-button border-2 border-outline px-4 font-[650] text-text hover:border-orange aria-pressed:border-orange aria-pressed:text-orange"
+                  className="min-h-11 rounded-button border-2 border-outline px-4 text-body font-[650] text-text hover:border-orange aria-pressed:border-orange aria-pressed:text-orange"
                 >
                   {option}
                 </button>
@@ -118,7 +118,7 @@ export default function Timeline({ entries, years, year: opening }: TimelineData
               ))}
             </div>
             <div ref={head} data-playhead className="pointer-events-none absolute top-[26px] bottom-0 w-0.5 bg-orange" style={{ left: leftOf(RESTING) }}>
-              <span className="absolute -top-1.5 -left-[9px] size-5 rounded-full border-4 border-page bg-orange ring-2 ring-orange" />
+              <span className="absolute -top-1.5 -left-[13px] size-7 rounded-full border-4 border-page bg-orange ring-2 ring-orange" />
             </div>
             <input
               type="range"
