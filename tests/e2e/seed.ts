@@ -207,6 +207,15 @@ export async function seed(uri: string, marker: string): Promise<void> {
       mediaUrl: "/logo.png",
       publicationStatus: published,
     });
+
+    // A draft for the admin test, so editing it leaves the home page alone.
+    await CertificationModel.create({
+      _id: id(25),
+      name: "E2E Draft Course",
+      issuer: "Udemy",
+      displayOrder: 1,
+      publicationStatus: "draft",
+    });
   } finally {
     await mongoose.disconnect();
   }

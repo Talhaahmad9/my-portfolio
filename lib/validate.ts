@@ -307,6 +307,13 @@ export const certificationSchema = z.object({
   removeImage: z.boolean().optional().default(false),
 });
 
+/** The name used in the home page's Courses line. Empty clears it. */
+export const shortNameSchema = z
+  .string()
+  .overwrite(normalizePlainText)
+  .trim()
+  .max(60, "Short name is too long (max 60 characters)");
+
 // ── Inferred types ────────────────────────────────────────────────────────────
 
 export type LoginInput = z.infer<typeof loginSchema>;

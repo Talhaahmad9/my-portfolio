@@ -175,3 +175,30 @@ test("an award score needs both numbers, and a refused save keeps them", async (
   await expect(page.getByText("successfully.")).toBeVisible();
   expect(await stored("awards", { score: "836 of 1,000" })).toMatchObject({ scoreValue: 836, scoreMax: 1000 });
 });
+
+test("a certificate's short name is saved and reloaded, and one too long is refused", async ({ page }) => {
+  await page.goto("/admin/dashboard/achievements/certifications");
+  const edit = () =>
+    page
+      .locator("div.rounded-xl")
+      .filter({ has: page.getByRole("heading", { name: "E2E Draft Course", exact: true }) })
+      .getByRole("button", { name: "Edit" })
+      .click();
+  const shortName = page.getByLabel(/Short name/);
+  const submit = page.getByRole("button", { name: "Save Changes" });
+
+  await edit();
+  await shortName.fill("Drafting");
+  await submit.click();
+  await expect(page.getByText("successfully.")).toBeVisible();
+  await page.reload();
+  await edit();
+  await expect(shortName).toHaveValue("Drafting");
+
+  const long = "x".repeat(61);
+  await shortName.fill(long);
+  await submit.click();
+  await expect(page.getByText("Short name is too long (max 60 characters)")).toBeVisible();
+  await expect(shortName).toHaveValue(long);
+  expect((await stored("certifications", { name: "E2E Draft Course" })).shortName).toBe("Drafting");
+});

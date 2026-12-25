@@ -28,6 +28,7 @@ export function CertificationManagement({
 
   // Form Fields
   const [name, setName] = useState("");
+  const [shortName, setShortName] = useState("");
   const [issuer, setIssuer] = useState("");
   const [issueDateRaw, setIssueDateRaw] = useState("");
   const [expiryDateRaw, setExpiryDateRaw] = useState("");
@@ -52,6 +53,7 @@ export function CertificationManagement({
   function openCreateModal() {
     setSelectedCert(null);
     setName("");
+    setShortName("");
     setIssuer("");
     setIssueDateRaw("");
     setExpiryDateRaw("");
@@ -68,6 +70,7 @@ export function CertificationManagement({
   function openEditModal(cert: PlainCertification) {
     setSelectedCert(cert);
     setName(cert.name);
+    setShortName(cert.shortName || "");
     setIssuer(cert.issuer);
     setIssueDateRaw(cert.issueDate ? cert.issueDate.split("T")[0] : "");
     setExpiryDateRaw(cert.expiryDate ? cert.expiryDate.split("T")[0] : "");
@@ -92,6 +95,7 @@ export function CertificationManagement({
         const res = await updateCertification({
           id: selectedCert._id,
           name,
+          shortName,
           issuer,
           issueDateRaw,
           expiryDateRaw,
@@ -115,6 +119,7 @@ export function CertificationManagement({
         // Create Mode
         const res = await createCertification({
           name,
+          shortName: shortName || undefined,
           issuer,
           issueDateRaw: issueDateRaw || undefined,
           expiryDateRaw: expiryDateRaw || undefined,
@@ -417,6 +422,20 @@ export function CertificationManagement({
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="shortName" className="block text-xs font-semibold text-neutral-400 mb-1">
+                  Short name (home page, up to 60 characters)
+                </label>
+                <input
+                  id="shortName"
+                  type="text"
+                  value={shortName}
+                  onChange={(e) => setShortName(e.target.value)}
+                  placeholder="e.g. React"
+                  className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
+                />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
