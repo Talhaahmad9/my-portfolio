@@ -6,6 +6,8 @@ import { Pencil, Plus, Trash2, X, Image as ImageIcon, Sparkles, ExternalLink, Co
 import { createProject, deleteProject, updateProject } from "@/actions/projects";
 import Toast from "@/components/admin/Toast";
 import { useToast } from "@/components/admin/useToast";
+import CaseStudyTab from "@/components/admin/CaseStudyTab";
+import { buildSubmitFormData, generateSlug, initialFormState, toFormState, type ProjectFormState } from "@/lib/admin/project-form";
 import { typography } from "@/lib/typography";
 import { PublicationStatus } from "@/lib/cms/types";
 import {
@@ -16,7 +18,7 @@ import {
 } from "@/lib/upload-limits";
 
 type Mode = "list" | "form";
-type FormTab = "live" | "canonical" | "relationships" | "casestudy" | "seo";
+type FormTab = "live" | "canonical" | "relationships" | "architecture" | "casestudy" | "seo";
 
 interface SkillOption {
   id: string;
@@ -37,258 +39,9 @@ interface ProjectsTabProps {
   allRoles?: RoleOption[];
 }
 
-interface TechnicalDecisionForm {
-  title: string;
-  context: string;
-  decision: string;
-  consequencesStr: string;
-}
-
-interface TechnicalChallengeForm {
-  title: string;
-  problem: string;
-  solution: string;
-  impact: string;
-}
-
-interface MetricForm {
-  label: string;
-  value: string;
-  change?: string;
-}
-
-interface ProjectFormState {
-  // Live / Legacy
-  title: string;
-  liveUrl: string;
-  githubUrl: string;
-  badge: string;
-  order: number;
-  featured: boolean;
-  imageFit: "cover" | "contain";
-  existingImages: string[];
-  newImages: File[];
-
-  // Canonical V2
-  slug: string;
-  tagline: string;
-  shortDescription: string;
-  longDescription: string;
-  publicationStatus: PublicationStatus;
-  projectType: string;
-  category: string;
-  documentationUrl: string;
-  demoUrl: string;
-
-  // Relationships
-  selectedSkillIds: string[];
-  selectedRoleIds: string[];
-
-  // Case Study & Architecture
-  architectureOverview: string;
-  architectureDiagramUrl: string;
-  outcomesStr: string;
-  technicalDecisions: TechnicalDecisionForm[];
-  challenges: TechnicalChallengeForm[];
-  metrics: MetricForm[];
-
-  // SEO
-  metaTitle: string;
-  metaDescription: string;
-  keywordsStr: string;
-}
-
-const initialFormState: ProjectFormState = {
-  title: "",
-  liveUrl: "",
-  githubUrl: "",
-  badge: "",
-  order: 0,
-  featured: false,
-  imageFit: "cover",
-  existingImages: [],
-  newImages: [],
-
-  slug: "",
-  tagline: "",
-  shortDescription: "",
-  longDescription: "",
-  publicationStatus: "draft",
-  projectType: "personal",
-  category: "fullstack",
-  documentationUrl: "",
-  demoUrl: "",
-
-  selectedSkillIds: [],
-  selectedRoleIds: [],
-
-  architectureOverview: "",
-  architectureDiagramUrl: "",
-  outcomesStr: "",
-  technicalDecisions: [],
-  challenges: [],
-  metrics: [],
-
-  metaTitle: "",
-  metaDescription: "",
-  keywordsStr: "",
-};
-
 function getProjectId(project: IProject): string {
   const maybeId = (project as unknown as { _id?: unknown })._id;
   return typeof maybeId === "string" ? maybeId : String(maybeId);
-}
-
-function generateSlug(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-}
-
-function toFormState(project: IProject): ProjectFormState {
-  return {
-    title: project.title ?? "",
-    liveUrl: project.demoUrl ?? "",
-    githubUrl: project.githubUrl ?? "",
-    badge: project.badge ?? "",
-    order: project.displayOrder ?? 0,
-    featured: project.isFeatured ?? false,
-    imageFit: project.imageFit ?? "cover",
-    existingImages: Array.isArray(project.images) ? project.images : [],
-    newImages: [],
-
-    slug: project.slug ?? generateSlug(project.title ?? ""),
-    tagline: project.tagline ?? "",
-    shortDescription: project.shortDescription ?? "",
-    longDescription: project.longDescription ?? "",
-    publicationStatus: project.publicationStatus ?? "draft",
-    projectType: project.projectType ?? "personal",
-    category: project.category ?? "fullstack",
-    documentationUrl: project.documentationUrl ?? "",
-    demoUrl: project.demoUrl ?? "",
-
-    selectedSkillIds: (project.skillIds ?? []).map((id) => String(id)),
-    selectedRoleIds: (project.roleIds ?? []).map((id) => String(id)),
-
-    architectureOverview: project.architectureOverview ?? "",
-    architectureDiagramUrl: project.architectureDiagramUrl ?? "",
-    outcomesStr: (project.outcomes ?? []).join("\n"),
-    technicalDecisions: (project.technicalDecisions ?? []).map((td) => ({
-      title: td.title || "",
-      context: td.context || "",
-      decision: td.decision || "",
-      consequencesStr: (td.consequences || []).join(", "),
-    })),
-    challenges: (project.challenges ?? []).map((tc) => ({
-      title: tc.title || "",
-      problem: tc.problem || "",
-      solution: tc.solution || "",
-      impact: tc.impact || "",
-    })),
-    metrics: (project.metrics ?? []).map((m) => ({
-      label: m.label || "",
-      value: m.value || "",
-      change: m.change || "",
-    })),
-
-    metaTitle: project.seo?.metaTitle ?? "",
-    metaDescription: project.seo?.metaDescription ?? "",
-    keywordsStr: (project.seo?.keywords ?? []).join(", "),
-  };
-}
-
-function buildSubmitFormData(form: ProjectFormState): FormData {
-  const payload = new FormData();
-  payload.set("title", form.title);
-  payload.set("liveUrl", form.liveUrl);
-  payload.set("githubUrl", form.githubUrl);
-  payload.set("badge", form.badge);
-  payload.set("order", String(form.order));
-  payload.set("featured", form.featured ? "true" : "false");
-  payload.set("imageFit", form.imageFit);
-  payload.set("existingImages", JSON.stringify(form.existingImages));
-
-  form.newImages.forEach((file) => {
-    payload.append("images", file);
-  });
-
-  // Canonical V2
-  payload.set("slug", form.slug);
-  payload.set("tagline", form.tagline);
-  payload.set("shortDescription", form.shortDescription);
-  payload.set("longDescription", form.longDescription);
-  payload.set("publicationStatus", form.publicationStatus);
-  payload.set("projectType", form.projectType);
-  payload.set("category", form.category);
-  payload.set("documentationUrl", form.documentationUrl);
-  payload.set("demoUrl", form.demoUrl);
-
-  // Relationships
-  payload.set("skillIds", JSON.stringify(form.selectedSkillIds));
-  payload.set("roleIds", JSON.stringify(form.selectedRoleIds));
-
-  // Case Study & Architecture
-  payload.set("architectureOverview", form.architectureOverview);
-  payload.set("architectureDiagramUrl", form.architectureDiagramUrl);
-
-  const outcomesArray = form.outcomesStr
-    .split("\n")
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-  payload.set("outcomes", JSON.stringify(outcomesArray));
-
-  const decisionsArray = form.technicalDecisions
-    .filter((td) => td.title.trim() && td.decision.trim())
-    .map((td) => ({
-      title: td.title.trim(),
-      context: td.context.trim() || td.title.trim(),
-      decision: td.decision.trim(),
-      consequences: td.consequencesStr
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c) => c.length > 0),
-    }));
-  payload.set("technicalDecisions", JSON.stringify(decisionsArray));
-
-  const challengesArray = form.challenges
-    .filter((tc) => tc.title.trim() && tc.problem.trim())
-    .map((tc) => ({
-      title: tc.title.trim(),
-      problem: tc.problem.trim(),
-      solution: tc.solution.trim() || tc.problem.trim(),
-      impact: tc.impact.trim() || tc.title.trim(),
-    }));
-  payload.set("challenges", JSON.stringify(challengesArray));
-
-  const metricsArray = form.metrics
-    .filter((m) => m.label.trim() && m.value.trim())
-    .map((m) => ({
-      label: m.label.trim(),
-      value: m.value.trim(),
-      change: m.change?.trim() || undefined,
-    }));
-  payload.set("metrics", JSON.stringify(metricsArray));
-
-  // SEO
-  const keywordsArray = form.keywordsStr
-    .split(",")
-    .map((k) => k.trim())
-    .filter((k) => k.length > 0);
-  if (form.metaTitle.trim() || form.metaDescription.trim() || keywordsArray.length > 0) {
-    payload.set(
-      "seo",
-      JSON.stringify({
-        metaTitle: form.metaTitle.trim() || undefined,
-        metaDescription: form.metaDescription.trim() || undefined,
-        keywords: keywordsArray,
-      })
-    );
-  }
-
-  return payload;
 }
 
 export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }: ProjectsTabProps) {
@@ -309,8 +62,11 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const { toast, showToast, hideToast } = useToast();
+  // The last refused save. It stays on screen, unlike the toast.
+  const [saveError, setSaveError] = useState<{ message: string; field?: string } | null>(null);
 
   const startCreate = (): void => {
+    setSaveError(null);
     setEditingId(null);
     setForm(initialFormState);
     setActiveTab("live");
@@ -318,6 +74,7 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
   };
 
   const startEdit = (project: IProject): void => {
+    setSaveError(null);
     setEditingId(getProjectId(project));
     setForm(toFormState(project));
     setActiveTab("live");
@@ -381,6 +138,7 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
     }
 
     setIsSubmitting(true);
+    setSaveError(null);
 
     try {
       const payload = buildSubmitFormData(form);
@@ -389,7 +147,11 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
         : await createProject(payload);
 
       if (!result.success || !result.data) {
-        showToast(result.error ?? "Failed to save project", "error");
+        const message = result.error ?? "Failed to save project";
+        setSaveError({ message, field: result.field });
+        // The slug error is shown on its own box, so open the tab that has it.
+        if (result.field === "slug") setActiveTab("canonical");
+        showToast(message, "error");
         setIsSubmitting(false);
         return;
       }
@@ -593,6 +355,12 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
             </div>
           </div>
 
+          {saveError && (
+            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+              Not saved. {saveError.message}
+            </p>
+          )}
+
           {/* Form Tabs */}
           <div className="flex flex-wrap border-b border-neutral-800 gap-1">
             <button
@@ -633,6 +401,18 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("architecture")}
+              className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
+                activeTab === "architecture"
+                  ? "border-amber-500 text-amber-400"
+                  : "border-transparent text-neutral-400 hover:text-neutral-200"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              4. Architecture
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("casestudy")}
               className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
                 activeTab === "casestudy"
@@ -641,7 +421,7 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              4. Case Study & Architecture
+              5. Case study
             </button>
             <button
               type="button"
@@ -653,7 +433,7 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
               }`}
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              5. SEO
+              6. SEO
             </button>
           </div>
 
@@ -708,8 +488,9 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                   </label>
                   <input
                     type="url"
-                    value={form.liveUrl}
-                    onChange={(e) => setForm((c) => ({ ...c, liveUrl: e.target.value }))}
+                    aria-label="Live URL"
+                    value={form.demoUrl}
+                    onChange={(e) => setForm((c) => ({ ...c, demoUrl: e.target.value }))}
                     placeholder="https://staydue.com"
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
                   />
@@ -736,8 +517,9 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                   </label>
                   <input
                     type="number"
-                    value={form.order}
-                    onChange={(e) => setForm((c) => ({ ...c, order: Number(e.target.value) || 0 }))}
+                    aria-label="Display Order"
+                    value={form.displayOrder}
+                    onChange={(e) => setForm((c) => ({ ...c, displayOrder: Number(e.target.value) || 0 }))}
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
@@ -760,8 +542,8 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                   <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-neutral-300">
                     <input
                       type="checkbox"
-                      checked={form.featured}
-                      onChange={(e) => setForm((c) => ({ ...c, featured: e.target.checked }))}
+                      checked={form.isFeatured}
+                      onChange={(e) => setForm((c) => ({ ...c, isFeatured: e.target.checked }))}
                       className="rounded border-neutral-800 bg-neutral-950 text-amber-500 focus:ring-amber-500"
                     />
                     SHARED: Featured Project (Syncs with isFeatured)
@@ -849,12 +631,18 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                   <input
                     type="text"
                     required
+                    aria-label="Slug"
+                    aria-invalid={saveError?.field === "slug"}
+                    aria-describedby={saveError?.field === "slug" ? "slug-error" : undefined}
                     value={form.slug}
                     onChange={(e) => setForm((c) => ({ ...c, slug: e.target.value.toLowerCase().trim() }))}
                     placeholder="staydue"
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm font-mono text-amber-300 focus:border-amber-500 focus:outline-none"
                   />
                   <p className="text-[11px] text-neutral-500 mt-1">Lowercase, hyphenated (e.g. multi-agent-simulation-engine).</p>
+                  {saveError?.field === "slug" && (
+                    <p id="slug-error" className="mt-1 text-xs text-red-400">{saveError.message}</p>
+                  )}
                 </div>
 
                 <div>
@@ -879,10 +667,12 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                     Project Type
                   </label>
                   <select
+                    aria-label="Project Type"
                     value={form.projectType}
                     onChange={(e) => setForm((c) => ({ ...c, projectType: e.target.value }))}
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
                   >
+                    <option value="">Not set</option>
                     <option value="personal">Personal Project</option>
                     <option value="commercial">Commercial</option>
                     <option value="open_source">Open Source</option>
@@ -896,10 +686,12 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                     Category
                   </label>
                   <select
+                    aria-label="Category"
                     value={form.category}
                     onChange={(e) => setForm((c) => ({ ...c, category: e.target.value }))}
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
                   >
+                    <option value="">Not set</option>
                     <option value="ai_agents">AI Agents & LLMs</option>
                     <option value="fullstack">Full-Stack Application</option>
                     <option value="systems">Systems Engineering</option>
@@ -949,32 +741,17 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                 />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-400 mb-1">
-                    Documentation URL
-                  </label>
-                  <input
-                    type="url"
-                    value={form.documentationUrl}
-                    onChange={(e) => setForm((c) => ({ ...c, documentationUrl: e.target.value }))}
-                    placeholder="https://docs.staydue.com"
-                    className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-400 mb-1">
-                    Demo Video URL
-                  </label>
-                  <input
-                    type="url"
-                    value={form.demoUrl}
-                    onChange={(e) => setForm((c) => ({ ...c, demoUrl: e.target.value }))}
-                    placeholder="https://youtube.com/watch?v=..."
-                    className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-neutral-400 mb-1">
+                  Documentation URL
+                </label>
+                <input
+                  type="url"
+                  value={form.documentationUrl}
+                  onChange={(e) => setForm((c) => ({ ...c, documentationUrl: e.target.value }))}
+                  placeholder="https://docs.staydue.com"
+                  className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
+                />
               </div>
             </div>
           )}
@@ -1066,8 +843,18 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
             </div>
           )}
 
-          {/* TAB 4: Case Study & Architecture */}
+          {/* TAB 5: Case study */}
           {activeTab === "casestudy" && (
+            <CaseStudyTab
+              value={form.caseStudy}
+              loopKey={form.loopKey}
+              onChange={(caseStudy) => setForm((c) => ({ ...c, caseStudy }))}
+              onLoopKeyChange={(loopKey) => setForm((c) => ({ ...c, loopKey }))}
+            />
+          )}
+
+          {/* TAB 4: Architecture */}
+          {activeTab === "architecture" && (
             <div className="space-y-6 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-6">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -1118,7 +905,7 @@ export default function ProjectsTab({ projects, allSkills = [], allRoles = [] }:
                     type="button"
                     onClick={() => setForm((c) => ({
                       ...c,
-                      technicalDecisions: [...c.technicalDecisions, { title: "", context: "", decision: "", consequencesStr: "" }],
+                      technicalDecisions: [...c.technicalDecisions, { title: "", context: "", decision: "", consequences: [] }],
                     }))}
                     className="text-xs font-semibold text-amber-400 hover:underline"
                   >
