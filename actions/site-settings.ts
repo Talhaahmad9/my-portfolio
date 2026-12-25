@@ -424,6 +424,7 @@ export async function updateSiteTimeline(formData: FormData) {
   }
 
   revalidateAdminRoutes();
+  revalidatePath("/");
   return { success: true };
 }
 

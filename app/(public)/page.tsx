@@ -7,7 +7,7 @@ import WorkSection   from "@/components/projects/work-section";
 import WinsSection   from "@/components/wins/wins-section";
 import Footer        from "@/components/contact/footer";
 
-import ExperienceSection from "@/components/experience/experience-section";
+import TimelineSection from "@/components/timeline/timeline-section";
 
 import { getCanonicalSiteSettings, getCanonicalSiteSeo } from "@/lib/public/site-settings";
 import { getPublishedProjectsForPublic } from "@/lib/public/projects";
@@ -15,7 +15,7 @@ import { getPublishedAwardsForPublic } from "@/lib/public/awards";
 import { getPublishedCertificationsForPublic } from "@/lib/public/certifications";
 import { getPublishedSkillGroupsForPublic } from "@/lib/public/skills";
 import { getPublicAboutHighlights } from "@/lib/public/achievement-highlights";
-import { getPublicExperienceForPublic } from "@/lib/public/experience";
+import { getPublicTimeline } from "@/lib/public/timeline";
 
 import SplashCursor from "@/components/effects/splash-cursor";
 
@@ -25,7 +25,7 @@ export default async function Home() {
   const certifications = await getPublishedCertificationsForPublic();
   const skillGroups = await getPublishedSkillGroupsForPublic();
   const aboutHighlights = await getPublicAboutHighlights();
-  const experienceData = await getPublicExperienceForPublic();
+  const timeline = await getPublicTimeline();
   
   const siteContent = await getCanonicalSiteSettings();
   const siteSeo = await getCanonicalSiteSeo();
@@ -83,7 +83,7 @@ export default async function Home() {
           ctaSecondaryHref={siteContent.hero.ctaSecondaryHref}
         />
         <WorkSection projects={projects} />
-        <ExperienceSection roles={experienceData.roles} education={experienceData.education} />
+        <TimelineSection {...timeline} />
         <AboutSection
           heading={siteContent.identity.headline}
           bioParagraphs={siteContent.about.bioParagraphs}

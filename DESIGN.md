@@ -127,6 +127,7 @@ This is the approved redesign. It is not what the current site looks like. The s
 10. **The rocket's flight.** The preview's rocket rises 1500 units in 1.25s and, on phones, stops over the buttons. Build 5000 units in 1.867s: the same launch, and it leaves the screen.
 11. **No pause control.** The hero's looping motion has no pause control, so it does not meet WCAG 2.2.2. This is a design choice. Reduced motion still stops it.
 12. **Opening a case study by touch.** In the preview one tap on a project name can open its panel on a wide screen. Build two taps: the first picks, the second opens. A mouse click or Enter opens at once, and on narrow screens a name never opens the panel.
+13. **Timeline labels.** The preview's labels are placed by hand. Build labels that never leave their lane: one that would run past the right edge moves left until it fits, and one longer than the lane ends with "…".
 
 ## Overview
 
@@ -242,7 +243,7 @@ Focus ring: 3px solid orange, 4px outside the part.
 - **Hero:** greeting, name, typewriter role (Full-Stack, Next.js, Frontend, Backend Developer), one line of what Talha does, two buttons, then Karachi time with GitHub and LinkedIn. To the side, the avatar at the laptop with no border and the smoke behind. No visible hands, no wave.
 - **Work list:** large project names between hairlines, muted until hovered or picked. The picked one gets an orange bar and shifts right. Beside it: a 4:3 framed loop, one sentence, the tools and one link. A project without its own loop uses a picture uploaded in the admin panel.
 - **Case study:** a panel from the right, up to 800px, with a sticky close button. Title, lead sentence, a row of steps topped by orange rules, short sections, then a facts list. The same component renders `/projects/[slug]`.
-- **Timeline:** months across the top, one lane per role or event, an orange playhead, and a plain list of what was happening that month. It works by drag, touch and arrow keys.
+- **Timeline:** months across the top, one lane per role or event, an orange playhead, and a plain list of what was happening that month. It works by drag, touch and arrow keys. When more than one year has entries, a small row of year buttons switches between them.
 - **Tools and projects:** tool names as large text beside a list of projects. Picking one lights the other in orange and dims the rest to 50%, and a sentence names the link.
 - **Recognition:** a huge orange score, the event and one short story, beside one dot for every point.
 - **Courses:** one line.

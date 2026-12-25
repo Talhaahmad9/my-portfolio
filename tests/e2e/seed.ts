@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { AwardModel } from "@/lib/db/models/Award";
 import { CertificationModel } from "@/lib/db/models/Certification";
 import { EducationModel } from "@/lib/db/models/Education";
+import { EventModel } from "@/lib/db/models/Event";
 import { ProjectModel } from "@/lib/db/models/Project";
 import { RoleModel } from "@/lib/db/models/Role";
 import { SiteSettingsModel } from "@/lib/db/models/SiteSettings";
@@ -132,6 +133,31 @@ export async function seed(uri: string, marker: string): Promise<void> {
       endDate: new Date("2026-08-01"),
       endDatePrecision: "month",
       summary: "Director, Modules and Operations.",
+      publicationStatus: published,
+    });
+
+    // An earlier year, so the timeline offers two.
+    await RoleModel.create({
+      _id: id(21),
+      roleTitle: "Volunteer, Web Team",
+      organization: "IEEE Computer Society",
+      category: "community",
+      startDate: new Date("2025-02-01"),
+      startDatePrecision: "month",
+      endDate: new Date("2025-05-01"),
+      endDatePrecision: "month",
+      summary: "Looked after the society's web pages.",
+      publicationStatus: published,
+    });
+
+    // No award points at it, so it is on the timeline.
+    await EventModel.create({
+      _id: id(22),
+      title: "Build Night",
+      eventType: "community",
+      organizer: "IoBM",
+      startDate: new Date("2026-04-10"),
+      startDatePrecision: "day",
       publicationStatus: published,
     });
 
