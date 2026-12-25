@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { objectIdSchema } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -54,7 +55,7 @@ const createRoleSchema = z.object({
 });
 
 const updateRoleSchema = z.object({
-  id: z.string().min(1, "Role ID is required"),
+  id: objectIdSchema,
   roleTitle: z.string().trim().min(1, "Role title cannot be empty").max(120, "Role title is too long").optional(),
   organization: z.string().trim().min(1, "Organization cannot be empty").max(120, "Organization is too long").optional(),
   category: z.enum(ROLE_CATEGORIES as [RoleCategory, ...RoleCategory[]]).optional(),
@@ -373,7 +374,7 @@ export async function archiveRole(id: string): Promise<ActionResult<PlainRole>> 
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Role ID is required." };
     }
 
@@ -416,7 +417,7 @@ export async function deleteRole(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Role ID is required." };
     }
 
