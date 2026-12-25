@@ -59,8 +59,19 @@ export async function seed(uri: string, marker: string): Promise<void> {
         title: "Market Mayhem",
         slug: "market-mayhem",
         shortDescription: "A stock trading game for one six-day event in April 2026.",
-        longDescription: "Over 12 teams and 60 to 70 players took part.",
-        outcomes: ["Ran for one six-day event."],
+        caseStudy: {
+          lead: "A stock market that only existed for six days.",
+          steps: [
+            { title: "Sign up", text: "A team makes one account." },
+            { title: "Trade", text: "Prices move with every order." },
+          ],
+          sections: [
+            { heading: "The problem", text: "Over 12 teams and 60 to 70 players had to see one price." },
+            { heading: "What happened", text: "It ran for one six-day event." },
+          ],
+          facts: [{ label: "Role", value: "Built it" }],
+        },
+        githubUrl: "https://github.com/Talhaahmad9",
         loopKey: "market-mayhem",
         skillIds: [id(3), id(13), id(14), id(15)],
         demoUrl: "https://example.com/market",

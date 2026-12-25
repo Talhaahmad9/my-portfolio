@@ -126,6 +126,7 @@ This is the approved redesign. It is not what the current site looks like. The s
 9. **The blink.** The preview holds the eyes shut for 2.7s between blinks. Build a quick blink (0.07s to close, 0.07s to open), then 2.7s with the eyes open, starting with the wait.
 10. **The rocket's flight.** The preview's rocket rises 1500 units in 1.25s and, on phones, stops over the buttons. Build 5000 units in 1.867s: the same launch, and it leaves the screen.
 11. **No pause control.** The hero's looping motion has no pause control, so it does not meet WCAG 2.2.2. This is a design choice. Reduced motion still stops it.
+12. **Opening a case study by touch.** In the preview one tap on a project name can open its panel on a wide screen. Build two taps: the first picks, the second opens. A mouse click or Enter opens at once, and on narrow screens a name never opens the panel.
 
 ## Overview
 
