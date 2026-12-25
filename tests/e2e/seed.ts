@@ -69,6 +69,22 @@ export async function seed(uri: string, marker: string): Promise<void> {
         displayOrder: 1,
         publicationStatus: published,
       },
+      // Drafts for the admin tests. They have a picture already, so saving uploads nothing.
+      {
+        _id: id(11),
+        title: "E2E Untouched",
+        slug: "e2e-untouched",
+        images: ["/logo.png"],
+        isFeatured: true,
+        displayOrder: 7,
+        demoUrl: "https://example.com/live",
+        badge: "Winner",
+        technicalDecisions: [{ title: "T", context: "C", decision: "D", consequences: ["Slower, but simpler"] }],
+        metrics: [{ label: "Teams", value: "12", change: "+2" }],
+        seo: { metaTitle: "Meta title", metaDescription: "Meta description", keywords: ["one", "two"] },
+        publicationStatus: "draft",
+      },
+      { _id: id(12), title: "E2E Case Study", slug: "e2e-case-study", images: ["/logo.png"], publicationStatus: "draft" },
     ]);
 
     await RoleModel.create({
