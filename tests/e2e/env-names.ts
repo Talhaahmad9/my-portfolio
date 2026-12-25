@@ -1,10 +1,11 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { FAKE_ENV_NAMES } from "./env";
 
 const APP_PATHS = ["app", "actions", "components", "hooks", "lib", "types", "utils", "proxy.ts", "next.config.ts"];
 
 function sourceFiles(path: string): string[] {
+  if (!existsSync(path)) return [];
   if (!statSync(path).isDirectory()) return /\.[cm]?[jt]sx?$/.test(path) ? [path] : [];
   return readdirSync(path).flatMap((name) => sourceFiles(join(path, name)));
 }

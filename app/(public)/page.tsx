@@ -9,7 +9,6 @@ import Footer        from "@/components/contact/footer";
 
 import ExperienceSection from "@/components/experience/experience-section";
 
-import { getActiveResume } from "@/lib/public/resume";
 import { getCanonicalSiteSettings, getCanonicalSiteSeo } from "@/lib/public/site-settings";
 import { getPublishedProjectsForPublic } from "@/lib/public/projects";
 import { getPublishedAwardsForPublic } from "@/lib/public/awards";
@@ -27,9 +26,6 @@ export default async function Home() {
   const skillGroups = await getPublishedSkillGroupsForPublic();
   const aboutHighlights = await getPublicAboutHighlights();
   const experienceData = await getPublicExperienceForPublic();
-  const activeResume = await getActiveResume();
-  const resumeUrl = activeResume?.fileUrl ?? null;
-  const resumeLabel = activeResume?.label ?? null;
   
   const siteContent = await getCanonicalSiteSettings();
   const siteSeo = await getCanonicalSiteSeo();
@@ -76,13 +72,12 @@ export default async function Home() {
       <SplashCursor />
       <main>
         <HeroSection
-          resumeUrl={resumeUrl}
-          resumeLabel={resumeLabel}
+          greeting={siteContent.hero.greeting}
+          name={siteContent.identity.fullName}
+          roles={heroTypewriterStrings}
           tagline={siteContent.hero.subtitle}
-          typewriterStrings={heroTypewriterStrings}
-          avatarUrl={siteContent.identity.avatarUrl}
+          avatarUrl={siteContent.identity.avatarUrl || "/avatar.png"}
           location={siteContent.identity.location}
-          headline={siteContent.identity.headline}
           ctaPrimaryText={siteContent.hero.ctaPrimaryText}
           ctaPrimaryHref={siteContent.hero.ctaPrimaryHref}
           ctaSecondaryText={siteContent.hero.ctaSecondaryText}

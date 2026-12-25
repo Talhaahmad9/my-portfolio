@@ -62,6 +62,14 @@
 
   --spacing-gutter: clamp(18px, 4vw, 64px);
   --spacing-section: clamp(80px, 10vw, 150px);
+
+  --animate-caret: caret 1.06s steps(1) infinite;
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 @theme inline {

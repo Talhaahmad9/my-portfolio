@@ -149,7 +149,12 @@ test.describe("with scripts off", () => {
     const lines = [
       ["header", "Talha Ahmad"],
       ["header", "Recognition"],
+      ["#hero", "Hello, I'm"],
+      ["#hero h1", "Talha"],
       ["#hero", "Web Developer"],
+      ["#hero", "Email me"],
+      ["#hero", "Karachi, Pakistan"],
+      ["#hero", "Resume"],
       ["#hero", "I build web apps from the first screen"],
       ["#work", "Market Mayhem"],
       ["#experience", "Director, Modules and Operations"],
