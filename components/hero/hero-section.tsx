@@ -34,10 +34,10 @@ export default function HeroSection(props: HeroSectionProps) {
 
       <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-[minmax(0,1fr)] items-center gap-7 min-[1021px]:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]">
         <div>
-          <p className="mb-2 font-hand text-[clamp(27px,2.5vw,38px)] leading-[1.1] text-orange">{props.greeting}</p>
+          <p className="text-shadow-over-smoke mb-2 font-hand text-[clamp(27px,2.5vw,38px)] leading-[1.1] text-orange">{props.greeting}</p>
           <HeroName name={props.name} />
           <HeroTypewriter roles={props.roles} />
-          <p className="mt-6 max-w-[36ch] text-[clamp(19px,1.5vw,22px)] leading-[1.55] text-text-soft">{props.tagline}</p>
+          <p className="text-shadow-over-smoke mt-6 max-w-[36ch] text-[clamp(19px,1.5vw,22px)] leading-[1.55] text-text-soft">{props.tagline}</p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink variant="solid" href={props.ctaPrimaryHref}>
@@ -46,7 +46,7 @@ export default function HeroSection(props: HeroSectionProps) {
             <ButtonLink href={props.ctaSecondaryHref}>{props.ctaSecondaryText}</ButtonLink>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 text-body text-text">
+          <div className="text-shadow-over-smoke mt-4 flex flex-wrap items-center gap-x-6 text-body text-text">
             <KarachiClock location={props.location} />
             {/* One group, so on a narrow screen the three links move down together. */}
             <div className="flex gap-x-6">

@@ -63,6 +63,9 @@
   --spacing-gutter: clamp(18px, 4vw, 64px);
   --spacing-section: clamp(80px, 10vw, 150px);
 
+  /* Keeps hero text readable where the cursor smoke is bright. */
+  --text-shadow-over-smoke: 0 0 3px var(--color-page), 0 0 3px var(--color-page), 0 0 6px var(--color-page), 0 0 10px var(--color-page), 0 0 16px var(--color-page);
+
   --animate-caret: caret 1.06s steps(1) infinite;
 
   @keyframes caret {

@@ -122,6 +122,7 @@ This is the approved redesign. It is not what the current site looks like. The s
 5. **Dimmed tools and projects.** The preview dims the unselected ones to 34% opacity. Build 50%, so they meet AA.
 6. **Header opacity.** The preview's header is about 65% opaque. Build 80%, keeping the blur, so links stay readable when a white screenshot passes under it.
 7. **Clock and links row.** The preview uses the soft text colour. Build `text`, which is far easier to read over the smoke.
+8. **Shadow over the smoke.** The greeting, role, sentence and clock and links row have a soft shadow in the page colour (`text-shadow-over-smoke`), so they stay readable over bright smoke. The name and buttons do not.
 
 ## Overview
 

@@ -49,7 +49,7 @@ export default function HeroTypewriter({ roles }: { roles: string[] }) {
   }, [roles]);
 
   return (
-    <p ref={ref} className="mt-2.5 grid text-[clamp(31px,7.6vw,68px)] font-extrabold leading-[1.12] tracking-[-0.025em] text-text-role min-[1021px]:text-[clamp(32px,4.25vw,66px)]">
+    <p ref={ref} className="text-shadow-over-smoke mt-2.5 grid text-[clamp(31px,7.6vw,68px)] font-extrabold leading-[1.12] tracking-[-0.025em] text-text-role min-[1021px]:text-[clamp(32px,4.25vw,66px)]">
       <span aria-hidden="true" className="col-start-1 row-start-1">
         {text}
         {caret}
