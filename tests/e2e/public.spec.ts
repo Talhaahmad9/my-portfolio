@@ -160,7 +160,7 @@ test.describe("with scripts off", () => {
       ["#experience [data-timeline-list]", "Director, Modules and Operations"],
       ["#about", "I am studying BS Computer Science at IoBM."],
       ["#about", "What I build with"],
-      ["#about", "Market Mayhem"],
+      ["#about [data-projects]", "Market Mayhem"],
       ["#recognition", "Guilty By Data, DevDay 2026"],
       ["#certifications", "React"],
       ["#contact", "Open to engineering roles"],
