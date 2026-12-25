@@ -13,8 +13,7 @@ import { getCanonicalSiteSettings, getCanonicalSiteSeo } from "@/lib/public/site
 import { getPublishedProjectsForPublic } from "@/lib/public/projects";
 import { getPublishedAwardsForPublic } from "@/lib/public/awards";
 import { getPublishedCertificationsForPublic } from "@/lib/public/certifications";
-import { getPublishedSkillGroupsForPublic } from "@/lib/public/skills";
-import { getPublicAboutHighlights } from "@/lib/public/achievement-highlights";
+import { getPublishedSkillsForPublic } from "@/lib/public/skills";
 import { getPublicTimeline } from "@/lib/public/timeline";
 
 import SplashCursor from "@/components/effects/splash-cursor";
@@ -23,8 +22,7 @@ export default async function Home() {
   const projects = await getPublishedProjectsForPublic();
   const awards = await getPublishedAwardsForPublic();
   const certifications = await getPublishedCertificationsForPublic();
-  const skillGroups = await getPublishedSkillGroupsForPublic();
-  const aboutHighlights = await getPublicAboutHighlights();
+  const skills = await getPublishedSkillsForPublic();
   const timeline = await getPublicTimeline();
   
   const siteContent = await getCanonicalSiteSettings();
@@ -85,12 +83,9 @@ export default async function Home() {
         <WorkSection projects={projects} />
         <TimelineSection {...timeline} />
         <AboutSection
-          heading={siteContent.identity.headline}
           bioParagraphs={siteContent.about.bioParagraphs}
-          corePillars={siteContent.about.corePillars}
-          achievements={aboutHighlights.achievements}
-          education={aboutHighlights.education}
-          skills={skillGroups}
+          skillNames={skills.map((skill) => skill.name)}
+          projects={projects}
         />
         <WinsSection wins={awards} />
         <CertificationsSection certifications={certifications} />

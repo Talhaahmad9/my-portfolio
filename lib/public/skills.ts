@@ -15,7 +15,6 @@ export interface PublicSkill {
 
 export interface PublicSkillGroup {
   category: string;
-  items: string[];
   skills: PublicSkill[];
 }
 
@@ -44,7 +43,7 @@ export async function getPublishedSkillsForPublic(): Promise<PublicSkill[]> {
 
 /**
  * Fetches published skills grouped by category in category order,
- * formatted for presentation in AboutSection.
+ * formatted for the /cv page.
  */
 export async function getPublishedSkillGroupsForPublic(): Promise<PublicSkillGroup[]> {
   const skills = await getPublishedSkillsForPublic();
@@ -61,7 +60,6 @@ export async function getPublishedSkillGroupsForPublic(): Promise<PublicSkillGro
   for (const [category, categorySkills] of groupMap.entries()) {
     groups.push({
       category,
-      items: categorySkills.map((s) => s.name),
       skills: categorySkills,
     });
   }

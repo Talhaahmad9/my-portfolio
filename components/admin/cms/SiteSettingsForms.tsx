@@ -165,7 +165,7 @@ export function AboutSettingsForm({ initialSettings: s }: FormProps) {
           value: s.about.bioParagraphs.join("\n"),
           kind: "textarea",
           rows: 8,
-          hint: "One paragraph per line.",
+          hint: "One paragraph per line. Text between two asterisks, *like this*, shows in orange.",
         },
         {
           name: "corePillars",

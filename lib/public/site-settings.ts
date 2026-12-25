@@ -30,7 +30,6 @@ export interface PublicSiteContent {
   };
   about: {
     bioParagraphs: string[];
-    corePillars: string[];
   };
   contact: {
     email: string;
@@ -84,7 +83,6 @@ export async function getCanonicalSiteSettings(): Promise<PublicSiteContent> {
     },
     about: {
       bioParagraphs: doc.about?.bioParagraphs || [],
-      corePillars: doc.about?.corePillars || [],
     },
     contact: {
       email: doc.contact?.email || EMAIL,

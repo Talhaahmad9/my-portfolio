@@ -30,7 +30,7 @@ The site is being redesigned. [PRODUCT.md](PRODUCT.md) says who it is for and wh
 
 ## Stack today
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Motion, GSAP (hero drawing), Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts load through `next/font`: Schibsted Grotesk and Patrick Hand on public pages, Space Grotesk and Instrument Sans in the admin panel.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (hero drawing), Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts load through `next/font`: Schibsted Grotesk and Patrick Hand on public pages, Space Grotesk and Instrument Sans in the admin panel.
 
 ## Folder map
 
@@ -134,8 +134,8 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies and timeline are built.
-- Animation with GSAP and plain CSS. Framer Motion is removed section by section, and Embla with the carousel.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies, timeline, and About with tools and projects are built.
+- Animation with GSAP and plain CSS. Embla is removed with the carousel.
 - A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
 - More browser tests. One will use every section, open each case study and ask the bot a question.
 
