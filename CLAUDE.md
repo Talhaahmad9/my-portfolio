@@ -134,9 +134,8 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, and cursor smoke are built.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke and case studies are built.
 - Animation with GSAP and plain CSS. Framer Motion is removed section by section, and Embla with the carousel.
-- Case studies in a side panel and at `/projects/[slug]`, from one component and one content source.
 - A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
 - More browser tests. One will use every section, open each case study and ask the bot a question.
 

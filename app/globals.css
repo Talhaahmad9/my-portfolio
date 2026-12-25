@@ -68,6 +68,14 @@
 
   --animate-caret: caret 1.06s steps(1) infinite;
   --animate-wipe: wipe 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide: slide 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes slide {
+    from {
+      transform: translateX(12%);
+      opacity: 0;
+    }
+  }
 
   @keyframes wipe {
     from {
@@ -153,6 +161,16 @@ select {
 /* Anchors land below the fixed 72px header. */
 html:has(.public-site) {
   scroll-padding-top: 88px;
+  /* Keeps the scrollbar's space while a panel locks the scroll, so nothing shifts sideways. */
+  scrollbar-gutter: stable;
+}
+
+/* The page behind an open panel does not scroll. The body must not become a scroller of its own, or sticky parts jump. */
+html:has(.public-site dialog[open]) {
+  overflow: hidden;
+}
+html:has(.public-site dialog[open]) body {
+  overflow: visible;
 }
 
 /* The hero drawing before it starts: only Talha at the laptop, looking down. The server's still picture stays for reduced motion and scripts off. */

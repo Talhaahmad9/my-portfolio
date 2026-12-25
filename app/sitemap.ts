@@ -22,9 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const projects = await getPublishedProjectsForPublic();
     const caseStudyRoutes: MetadataRoute.Sitemap = projects
-      .filter((p) => p.hasCaseStudy && p.slug)
+      .filter((p) => p.caseStudyUrl)
       .map((p) => ({
-        url: `${baseUrl}/projects/${p.slug}`,
+        url: `${baseUrl}${p.caseStudyUrl}`,
         lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,

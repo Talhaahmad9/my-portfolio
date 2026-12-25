@@ -1,16 +1,18 @@
 import "server-only";
 import { connectDB } from "@/lib/db/mongo";
-import { ProjectModel, IProject } from "@/lib/db/models/Project";
+import { ProjectModel, IProject, ICaseStudy } from "@/lib/db/models/Project";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";
 import { Types } from "mongoose";
 import type { LoopKey } from "@/lib/cms/loop-keys";
+import { hasCaseStudy } from "@/lib/public/case-study-rule";
 
 export interface PublicProject {
   id: string;
   title: string;
   slug?: string;
   caseStudyUrl?: string;
-  hasCaseStudy: boolean;
+  /** Set only when the project passes the case study rule, like `caseStudyUrl`. */
+  caseStudy?: ICaseStudy;
 
   description: string;
   technologies: string[];
@@ -27,31 +29,6 @@ export interface PublicProject {
 
   featured: boolean;
   displayOrder: number;
-}
-
-/**
- * Shared readiness check for Project case studies.
- */
-export function isProjectCaseStudyReady(project?: Partial<IProject> | null): boolean {
-  if (!project) return false;
-  if (project.publicationStatus !== "published") return false;
-  if (!project.slug || !project.slug.trim()) return false;
-
-  const shortDesc = project.shortDescription;
-  if (!shortDesc || !shortDesc.trim()) return false;
-
-  const substantiveAreas = [
-    Boolean(project.longDescription && project.longDescription.trim()),
-    Boolean(project.architectureOverview && project.architectureOverview.trim()),
-    Boolean(project.technicalDecisions && project.technicalDecisions.length > 0),
-    Boolean(project.challenges && project.challenges.length > 0),
-    Boolean(project.outcomes && project.outcomes.length > 0),
-    Boolean(project.metrics && project.metrics.length > 0),
-    Boolean(project.architectureDiagramUrl && project.architectureDiagramUrl.trim()),
-    Boolean(project.galleryUrls && project.galleryUrls.length > 0),
-  ].filter(Boolean).length;
-
-  return substantiveAreas >= 2;
 }
 
 /**
@@ -102,15 +79,15 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
     const displayOrder = doc.displayOrder ?? 0;
     const liveUrl = doc.demoUrl || undefined;
 
-    const hasCaseStudy = isProjectCaseStudyReady(doc);
-    const caseStudyUrl = hasCaseStudy && doc.slug ? `/projects/${doc.slug}` : undefined;
+    const ready = hasCaseStudy(doc);
+    const caseStudyUrl = ready ? `/projects/${doc.slug}` : undefined;
 
     return {
       id: doc._id.toString(),
       title: doc.title,
       slug: doc.slug || undefined,
       caseStudyUrl,
-      hasCaseStudy,
+      caseStudy: ready ? doc.caseStudy : undefined,
       description,
       technologies,
       imageUrl,
