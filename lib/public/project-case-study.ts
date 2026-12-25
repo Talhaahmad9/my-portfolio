@@ -51,7 +51,7 @@ export async function getPublicCaseStudyBySlug(slug: string): Promise<PublicCase
 
   const doc = (await ProjectModel.findOne({
     slug: slug.trim().toLowerCase(),
-    publicationStatus: "published",
+      publicationStatus: "published",
   }).lean()) as unknown as (IProject & { _id: Types.ObjectId }) | null;
 
   if (!doc) return null;
@@ -64,6 +64,7 @@ export async function getPublicCaseStudyBySlug(slug: string): Promise<PublicCase
   if (doc.skillIds && doc.skillIds.length > 0) {
     const skillDocs = (await SkillModel.find({
       _id: { $in: doc.skillIds },
+      publicationStatus: "published",
     }).lean()) as unknown as (ISkill & { _id: Types.ObjectId })[];
 
     skills = skillDocs.map((s) => ({

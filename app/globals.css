@@ -67,11 +67,34 @@
   --text-shadow-over-smoke: 0 0 3px var(--color-page), 0 0 3px var(--color-page), 0 0 6px var(--color-page), 0 0 10px var(--color-page), 0 0 16px var(--color-page);
 
   --animate-caret: caret 1.06s steps(1) infinite;
+  --animate-wipe: wipe 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
 
   @keyframes caret {
     50% {
       opacity: 0;
     }
+  }
+}
+
+/* Scripts on. `columns`: wide enough for the Work list to sit beside its preview. */
+@custom-variant scripted {
+  @media (scripting: enabled) {
+    @slot;
+  }
+}
+
+@custom-variant columns {
+  @media (min-width: 821px) and (scripting: enabled) {
+    @slot;
   }
 }
 
@@ -141,6 +164,11 @@ html:has(.public-site) {
   [data-drawing="waiting"] [data-look] {
     transform: translate(0, 9px);
   }
+}
+
+/* The lines the project loops draw have one dash, which slides along the path. */
+[data-frame] [pathLength] {
+  stroke-dasharray: 100 130;
 }
 
 /* ─── Custom scrollbar ───────────────────────────────────────────────────────── */

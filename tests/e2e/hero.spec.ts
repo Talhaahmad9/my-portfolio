@@ -13,7 +13,7 @@ const name = (page: Page) => page.getByRole("heading", { level: 1, name: "Talha 
 /** Where everything outside the name is, to show that nothing moved. */
 const around = (page: Page) =>
   page.evaluate(() =>
-    Array.from(document.querySelectorAll("#hero p, #hero a, #hero [data-drawing], #work")).map((el) => {
+    Array.from(document.querySelectorAll("#hero p, #hero a, #hero [data-drawing], #work h2")).map((el) => {
       const { x, y, width, height } = el.getBoundingClientRect();
       return [x, y + window.scrollY, width, height].map(Math.round).join(",");
     }),

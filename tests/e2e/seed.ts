@@ -46,6 +46,9 @@ export async function seed(uri: string, marker: string): Promise<void> {
 
     await SkillModel.create([
       { _id: id(3), name: "Python", slug: "python", category: "backend", publicationStatus: published },
+      { _id: id(13), name: "TypeScript", slug: "typescript", category: "backend", publicationStatus: published },
+      { _id: id(14), name: "Next.js", slug: "nextjs", category: "backend", publicationStatus: published },
+      { _id: id(15), name: "Socket.IO", slug: "socketio", category: "backend", publicationStatus: published },
       // Draft, so it shows only in the admin panel of the server using this database.
       { _id: id(4), name: marker, slug: marker, category: "backend", publicationStatus: "draft" },
     ]);
@@ -58,6 +61,9 @@ export async function seed(uri: string, marker: string): Promise<void> {
         shortDescription: "A stock trading game for one six-day event in April 2026.",
         longDescription: "Over 12 teams and 60 to 70 players took part.",
         outcomes: ["Ran for one six-day event."],
+        loopKey: "market-mayhem",
+        skillIds: [id(3), id(13), id(14), id(15)],
+        demoUrl: "https://example.com/market",
         publicationStatus: published,
       },
       {
@@ -66,7 +72,19 @@ export async function seed(uri: string, marker: string): Promise<void> {
         slug: "llm-project-generator",
         shortDescription: "A Python package on PyPI that sets up a tested chatbot project with one command.",
         skillIds: [id(3)],
+        images: ["/logo.png"],
+        demoUrl: "https://pypi.org/project/llm-project-generator/",
         displayOrder: 1,
+        publicationStatus: published,
+      },
+      {
+        _id: id(16),
+        title: "Vestra",
+        slug: "vestra",
+        shortDescription: "An online store that booked its own courier.",
+        loopKey: "vestra",
+        githubUrl: "https://github.com/Talhaahmad9",
+        displayOrder: 2,
         publicationStatus: published,
       },
       // Drafts for the admin tests. They have a picture already, so saving uploads nothing.
