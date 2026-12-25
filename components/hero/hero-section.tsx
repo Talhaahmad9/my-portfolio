@@ -1,143 +1,79 @@
 import Image from "next/image";
-import SectionWrapper, { SectionItem } from "@/components/shared/section-wrapper";
-import HeroActions from "./hero-actions";
-import HeroTypewriter from "./hero-typewriter";
-import { MapPin, FolderGit2, BriefcaseBusiness } from "lucide-react";
+import Link from "next/link";
+import ButtonLink from "@/components/shared/button-link";
 import { GITHUB_URL, LINKEDIN_URL } from "@/lib/config";
+import HeroName from "./hero-name";
+import HeroTypewriter from "./hero-typewriter";
+import KarachiClock from "./karachi-clock";
 
 interface HeroSectionProps {
-  resumeUrl: string | null;
-  resumeLabel?: string | null;
+  greeting: string;
+  name: string;
+  roles: string[];
   tagline: string;
-  typewriterStrings: string[];
-  avatarUrl?: string;
-  location?: string;
-  headline?: string;
-  ctaPrimaryText?: string;
-  ctaPrimaryHref?: string;
-  ctaSecondaryText?: string;
-  ctaSecondaryHref?: string;
+  avatarUrl: string;
+  location: string;
+  ctaPrimaryText: string;
+  ctaPrimaryHref: string;
+  ctaSecondaryText: string;
+  ctaSecondaryHref: string;
 }
 
-export default function HeroSection({
-  resumeUrl,
-  resumeLabel,
-  tagline,
-  typewriterStrings,
-  avatarUrl = "/avatar.png",
-  location = "Karachi, Pakistan",
-  headline = "Full-Stack Developer",
-  ctaPrimaryText,
-  ctaPrimaryHref,
-  ctaSecondaryText,
-  ctaSecondaryHref,
-}: HeroSectionProps) {
+const rowLink = "inline-flex min-h-11 items-center underline decoration-orange underline-offset-4 transition-colors hover:text-orange";
+
+export default function HeroSection(props: HeroSectionProps) {
   return (
-    <SectionWrapper
+    <section
       id="hero"
-      className="relative overflow-hidden min-h-[90vh] flex flex-col justify-center px-4 pt-24 pb-20 sm:px-6 lg:px-8 bg-transparent"
+      className="relative grid min-h-svh items-center overflow-clip px-gutter pt-24 pb-[70px] min-[1021px]:pb-[150px]"
     >
-      {/* Subtle structural grid trace */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[linear-gradient(to_right,#e5e5e5_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e5_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#e5e5e5_1px,transparent_1px),linear-gradient(to_bottom,#e5e5e5_1px,transparent_1px)] bg-size-[64px_64px] opacity-[0.035]"
+      />
 
-      <div className="relative z-10 mx-auto max-w-6xl w-full grid gap-10 lg:grid-cols-12 lg:items-center">
-        
-        {/* Left Column: Primary Hero Content (58%) */}
-        <div className="lg:col-span-7 flex flex-col items-start text-left">
-          
-          <SectionItem>
-            <HeroTypewriter strings={typewriterStrings} />
-          </SectionItem>
+      <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-[minmax(0,1fr)] items-center gap-7 min-[1021px]:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]">
+        <div>
+          <p className="text-shadow-over-smoke mb-2 font-hand text-[clamp(27px,2.5vw,38px)] leading-[1.1] text-orange">{props.greeting}</p>
+          <HeroName name={props.name} />
+          <HeroTypewriter roles={props.roles} />
+          <p className="text-shadow-over-smoke mt-6 max-w-[36ch] text-[clamp(19px,1.5vw,22px)] leading-[1.55] text-text-soft">{props.tagline}</p>
 
-          <SectionItem>
-            <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-platinum/90">
-              {tagline}
-            </p>
-          </SectionItem>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink variant="solid" href={props.ctaPrimaryHref}>
+              {props.ctaPrimaryText}
+            </ButtonLink>
+            <ButtonLink href={props.ctaSecondaryHref}>{props.ctaSecondaryText}</ButtonLink>
+          </div>
 
-          <SectionItem>
-            <HeroActions
-              resumeUrl={resumeUrl}
-              resumeLabel={resumeLabel}
-              ctaPrimaryText={ctaPrimaryText}
-              ctaPrimaryHref={ctaPrimaryHref}
-              ctaSecondaryText={ctaSecondaryText}
-              ctaSecondaryHref={ctaSecondaryHref}
-            />
-          </SectionItem>
-
-        </div>
-
-        {/* Right Column: Landscape Profile Module (42%) */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <SectionItem>
-            <div className="relative w-full max-w-[480px] rounded-2xl border border-oxfordBlue/80 bg-[#0d1117]/80 p-6 sm:p-7 backdrop-blur-xl shadow-2xl transition-colors hover:border-orangeWeb/30">
-              
-              {/* Module Header: Location Signal */}
-              <div className="flex items-center justify-between border-b border-platinum/10 pb-4">
-                <span className="flex items-center gap-1.5 font-mono text-xs font-medium text-platinum/70">
-                  <MapPin className="h-3.5 w-3.5 text-orangeWeb" aria-hidden="true" />
-                  {location}
-                </span>
-                <span className="flex items-center gap-1.5 font-mono text-[11px] text-platinum/40">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orangeWeb" />
-                  PROFILE
-                </span>
-              </div>
-
-              {/* Center Profile Block: Landscape Layout */}
-              <div className="my-6 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-                {/* Focal Avatar */}
-                <div className="relative shrink-0 rounded-full border border-orangeWeb/40 p-1 shadow-[0_0_20px_rgba(252,163,17,0.15)]">
-                  <Image
-                    src={avatarUrl || "/avatar.png"}
-                    alt="Talha Ahmad"
-                    width={105}
-                    height={105}
-                    priority
-                    className="rounded-full object-cover"
-                  />
-                </div>
-
-                {/* Identity Info */}
-                <div className="space-y-1.5">
-                  <h3 className="text-xl font-bold text-white tracking-tight">Talha Ahmad</h3>
-                  <p className="text-sm font-medium text-orangeWeb">{headline}</p>
-                  
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
-                    <a
-                      href={GITHUB_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs text-platinum/70 hover:text-white transition-colors"
-                    >
-                      <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      GitHub
-                    </a>
-                    <a
-                      href={LINKEDIN_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs text-platinum/70 hover:text-white transition-colors"
-                    >
-                      <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden="true" />
-                      LinkedIn
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Technical Stack Footer Bar */}
-              <div className="border-t border-platinum/10 pt-4 flex items-center justify-between font-mono text-[11px] text-platinum/60">
-                <span className="text-platinum/40 uppercase tracking-wider">CORE FOCUS</span>
-                <span className="text-platinum/80 font-medium">Full-Stack SaaS & AI Engineering</span>
-              </div>
-
+          <div className="text-shadow-over-smoke mt-4 flex flex-wrap items-center gap-x-6 text-body text-text">
+            <KarachiClock location={props.location} />
+            {/* One group, so on a narrow screen the three links move down together. */}
+            <div className="flex gap-x-6">
+              <a className={rowLink} href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+              <a className={rowLink} href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+              <Link className={rowLink} href="/cv">
+                Resume
+              </Link>
             </div>
-          </SectionItem>
+          </div>
         </div>
 
+        {/* The drawing takes this space in the next step. */}
+        <Image
+          src={props.avatarUrl}
+          alt={`${props.name}, drawn smiling behind a laptop`}
+          width={1024}
+          height={1024}
+          sizes="(min-width: 1021px) 420px, 280px"
+          loading="eager"
+          className="mx-auto h-auto w-full max-w-[280px] min-[1021px]:max-w-[420px]"
+        />
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

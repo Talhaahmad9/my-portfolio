@@ -2,8 +2,7 @@ import { Patrick_Hand, Schibsted_Grotesk } from "next/font/google";
 import SiteHeader from "@/components/navigation/site-header";
 
 const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"], display: "swap" });
-// Not preloaded until something uses the hand font (step 9).
-const patrick = Patrick_Hand({ variable: "--font-patrick", weight: "400", subsets: ["latin"], display: "swap", preload: false });
+const patrick = Patrick_Hand({ variable: "--font-patrick", weight: "400", subsets: ["latin"], display: "swap" });
 
 export default function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
