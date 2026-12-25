@@ -158,6 +158,8 @@ test("an award score needs both numbers, and a refused save keeps them", async (
   const max = page.getByLabel("Score maximum");
   const submit = page.getByRole("button", { name: "Save Changes" });
 
+  // The seeded award has both numbers.
+  await max.fill("");
   await value.fill("836");
   await submit.click();
   await expect(page.getByText("fill in both or neither")).toBeVisible();

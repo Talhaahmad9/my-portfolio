@@ -4,7 +4,7 @@ import HeroSection   from "@/components/hero/hero-section";
 import AboutSection  from "@/components/about/about-section";
 import CertificationsSection from "@/components/about/certifications-section";
 import WorkSection   from "@/components/projects/work-section";
-import WinsSection   from "@/components/wins/wins-section";
+import RecognitionSection from "@/components/recognition/recognition-section";
 import Footer        from "@/components/contact/footer";
 
 import TimelineSection from "@/components/timeline/timeline-section";
@@ -87,7 +87,7 @@ export default async function Home() {
           skillNames={skills.map((skill) => skill.name)}
           projects={projects}
         />
-        <WinsSection wins={awards} />
+        <RecognitionSection awards={awards} />
         <CertificationsSection certifications={certifications} />
         <Footer
           email={siteContent.contact.email}

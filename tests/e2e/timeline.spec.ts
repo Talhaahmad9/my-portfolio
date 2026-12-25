@@ -143,12 +143,13 @@ test.describe("with scripts off", () => {
     await page.goto("/");
     await expect(slider(page)).toBeHidden();
     const items = section(page).locator("[data-timeline-list] li");
-    await expect(items).toHaveCount(5);
+    await expect(items).toHaveCount(6);
     for (const [title, dates] of [
       ["Volunteer, Web Team", "Feb 2025 – May 2025"],
       ["Director, Modules and Operations", "Mar 2026 – Aug 2026"],
       ["Guilty By Data, DevDay 2026", "Apr 2026"],
       ["Build Night", "Apr 10, 2026"],
+      ["Hackfest x Datathon", "Feb 2026"],
       ["BS Computer Science", "Expected 2027"],
     ]) {
       const item = items.filter({ hasText: title });
