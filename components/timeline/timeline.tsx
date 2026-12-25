@@ -75,14 +75,14 @@ export default function Timeline({ entries, years, year: opening }: TimelineData
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <p className="font-hand text-hand text-orange">Drag across the year</p>
           {years.length > 1 && (
-            <div role="group" aria-label="Year" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Year" className="flex flex-wrap gap-2 text-body font-[650]">
               {years.map((option) => (
                 <button
                   key={option}
                   type="button"
                   aria-pressed={option === year}
                   onClick={() => setYear(option)}
-                  className="min-h-11 rounded-button border-2 border-outline px-4 text-body font-[650] text-text hover:border-orange aria-pressed:border-orange aria-pressed:text-orange"
+                  className="min-h-11 rounded-button border-2 border-outline px-4 text-text hover:border-orange aria-pressed:border-orange aria-pressed:text-orange"
                 >
                   {option}
                 </button>
