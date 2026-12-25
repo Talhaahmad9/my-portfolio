@@ -30,7 +30,7 @@ The site is being redesigned. [PRODUCT.md](PRODUCT.md) says who it is for and wh
 
 ## Stack today
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (hero drawing), Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts load through `next/font`: Schibsted Grotesk and Patrick Hand on public pages, Space Grotesk and Instrument Sans in the admin panel.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (hero drawing), NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts load through `next/font`: Schibsted Grotesk and Patrick Hand on public pages, Space Grotesk and Instrument Sans in the admin panel.
 
 ## Folder map
 
@@ -40,7 +40,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (her
 - `app/api/`: only `auth/[...nextauth]` and `resume/download`
 - `actions/`: Server Actions, one file per content type
 - `components/`: public parts by section, `navigation/` (the header), `admin/`, `shared/` (button link, section and section heading), `effects/` (the cursor smoke)
-- `lib/public/`: reads for public pages
+- `lib/public/`: reads for public pages, and section rules that need no database (the Courses sentence, the contact choices and email link)
 - `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers (`project-form.ts` holds the project form state)
 - `lib/cms/`: shared content types and lists, such as the project loop keys in `loop-keys.ts`
 - `lib/db/`: `mongo.ts` and `models/`
@@ -134,8 +134,8 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies, timeline, About with tools and projects, and Recognition are built.
-- Animation with GSAP and plain CSS. Embla is removed with the carousel.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies, timeline, About with tools and projects, Recognition, Courses and Contact are built.
+- Animation with GSAP and plain CSS.
 - A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
 - More browser tests. One will use every section, open each case study and ask the bot a question.
 

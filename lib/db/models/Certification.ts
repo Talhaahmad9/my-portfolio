@@ -4,6 +4,7 @@ import { PublicationStatus } from "@/lib/cms/types";
 
 export interface ICertificationEntity extends Document {
   name: string;
+  shortName?: string;
   issuer: string;
   issueDate?: Date;
   expiryDate?: Date;
@@ -22,6 +23,7 @@ export interface ICertificationEntity extends Document {
 const CertificationSchema = new Schema<ICertificationEntity>(
   {
     name: { type: String, required: true, trim: true },
+    shortName: { type: String, trim: true },
     issuer: { type: String, required: true, trim: true },
     issueDate: { type: Date },
     expiryDate: { type: Date },

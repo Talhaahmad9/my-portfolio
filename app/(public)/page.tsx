@@ -2,10 +2,10 @@
 import { toJsonLd } from "@/lib/json-ld";
 import HeroSection   from "@/components/hero/hero-section";
 import AboutSection  from "@/components/about/about-section";
-import CertificationsSection from "@/components/about/certifications-section";
+import CoursesSection from "@/components/about/courses-section";
 import WorkSection   from "@/components/projects/work-section";
 import RecognitionSection from "@/components/recognition/recognition-section";
-import Footer        from "@/components/contact/footer";
+import ContactSection from "@/components/contact/contact-section";
 
 import TimelineSection from "@/components/timeline/timeline-section";
 
@@ -88,12 +88,8 @@ export default async function Home() {
           projects={projects}
         />
         <RecognitionSection awards={awards} />
-        <CertificationsSection certifications={certifications} />
-        <Footer
-          email={siteContent.contact.email}
-          socials={siteContent.socials}
-          copyrightText={siteContent.footer.copyrightText}
-        />
+        <CoursesSection certifications={certifications} />
+        <ContactSection email={siteContent.contact.email} socials={siteContent.socials} />
       </main>
     </>
   );

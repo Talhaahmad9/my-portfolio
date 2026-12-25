@@ -123,13 +123,13 @@ test("axe passes for the header", async ({ page }) => {
 test("no visible text is cut off at the right edge at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page, "/");
-  // body hides overflow, so scrollWidth cannot show this. Carousels scroll on purpose, and timeline labels end with "…".
+  // body hides overflow, so scrollWidth cannot show this. Timeline labels end with "…".
   const cut = await page.evaluate(() => {
     const found: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement!;
-      if (!node.textContent!.trim() || parent.closest("[data-carousel], [data-lane], script, style, .sr-only")) continue;
+      if (!node.textContent!.trim() || parent.closest("[data-lane], script, style, .sr-only")) continue;
       if (!parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
@@ -163,7 +163,7 @@ test.describe("with scripts off", () => {
       ["#about [data-projects]", "Market Mayhem"],
       ["#recognition", "Guilty By Data, DevDay 2026"],
       ["#certifications", "React"],
-      ["#contact", "Open to engineering roles"],
+      ["#contact", "Tell me what you need"],
     ];
     for (const [where, text] of lines) {
       const line = page.locator(where).getByText(text).first();

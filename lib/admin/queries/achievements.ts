@@ -41,6 +41,7 @@ export interface PlainAward {
 export interface PlainCertification {
   _id: string;
   name: string;
+  shortName?: string;
   issuer: string;
   issueDate?: string;
   issueDateFormatted?: string;
@@ -219,6 +220,7 @@ export async function getCanonicalCertifications(): Promise<{
     return {
       _id: String(doc._id),
       name: doc.name,
+      shortName: doc.shortName,
       issuer: doc.issuer,
       issueDate: doc.issueDate ? new Date(doc.issueDate).toISOString() : undefined,
       issueDateFormatted: doc.issueDate ? formatCmsDate(doc.issueDate, "day") ?? undefined : undefined,

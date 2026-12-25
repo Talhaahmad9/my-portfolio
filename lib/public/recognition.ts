@@ -4,6 +4,9 @@ const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "E
 const FIRST = /^\s*(1st|first)(\s+place)?\s*$/i;
 const MAX_DOTS = 1000;
 
+/** A word up to ten, then digits. */
+export const numberWord = (n: number): string => WORDS[n] ?? String(n);
+
 export interface Score {
   score?: string;
   scoreValue?: number;
@@ -23,7 +26,7 @@ export function recognitionHeading(placements: (string | undefined)[]) {
   if (!count || !placements.every((placement) => FIRST.test(placement ?? ""))) {
     return { text: "Recognition", counted: false };
   }
-  return { text: `${WORDS[count] ?? count} first place${count === 1 ? "" : "s"}`, counted: true };
+  return { text: `${numberWord(count)} first place${count === 1 ? "" : "s"}`, counted: true };
 }
 
 /** One dot for every point. Over 1,000 points, 1,000 dots lit in proportion. */
