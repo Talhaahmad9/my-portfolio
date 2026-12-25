@@ -25,7 +25,7 @@ async function expectPicked(page: Page, title: string) {
 const PROJECTS = [
   { title: "Market Mayhem", text: "A stock trading game", tools: "Python, TypeScript, Next.js", link: "Read how it works", href: "/projects/market-mayhem" },
   { title: "LLM Project Generator", text: "A Python package on PyPI", tools: "Python", link: "Open it on PyPI", href: "https://pypi.org/project/llm-project-generator/" },
-  { title: "Vestra", text: "An online store", tools: "", link: "Open it on GitHub", href: "https://github.com/Talhaahmad9" },
+  { title: "Vestra", text: "An online store", tools: "TypeScript, Next.js", link: "Open it on GitHub", href: "https://github.com/Talhaahmad9" },
 ];
 
 test("the mouse and the keyboard pick a project", async ({ page }) => {

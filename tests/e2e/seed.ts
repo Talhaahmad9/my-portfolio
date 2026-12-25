@@ -39,7 +39,7 @@ export async function seed(uri: string, marker: string): Promise<void> {
         ctaSecondaryText: "View my work",
         ctaSecondaryHref: "#projects",
       },
-      about: { bioParagraphs: ["I am studying BS Computer Science at IoBM."], corePillars: ["Web apps"] },
+      about: { bioParagraphs: ["I am studying BS Computer Science at *IoBM*."], corePillars: ["Web apps"] },
       contact: { email: "talha@talhaahmad.me", availabilityStatus: "Open to projects", preferredMethod: "Email" },
       socials: [{ platform: "GitHub", url: "https://github.com/Talhaahmad9" }],
       footer: { copyrightText: "Talha Ahmad" },
@@ -47,9 +47,11 @@ export async function seed(uri: string, marker: string): Promise<void> {
 
     await SkillModel.create([
       { _id: id(3), name: "Python", slug: "python", category: "backend", publicationStatus: published },
-      { _id: id(13), name: "TypeScript", slug: "typescript", category: "backend", publicationStatus: published },
-      { _id: id(14), name: "Next.js", slug: "nextjs", category: "backend", publicationStatus: published },
-      { _id: id(15), name: "Socket.IO", slug: "socketio", category: "backend", publicationStatus: published },
+      { _id: id(13), displayOrder: 1, name: "TypeScript", slug: "typescript", category: "backend", publicationStatus: published },
+      { _id: id(14), displayOrder: 2, name: "Next.js", slug: "nextjs", category: "backend", publicationStatus: published },
+      { _id: id(15), displayOrder: 3, name: "Socket.IO", slug: "socketio", category: "backend", publicationStatus: published },
+      // No project uses it: /cv lists it, the home page does not.
+      { _id: id(23), displayOrder: 4, name: "Rust", slug: "rust", category: "backend", publicationStatus: published },
       // Draft, so it shows only in the admin panel of the server using this database.
       { _id: id(4), name: marker, slug: marker, category: "backend", publicationStatus: "draft" },
     ]);
@@ -96,6 +98,7 @@ export async function seed(uri: string, marker: string): Promise<void> {
         slug: "vestra",
         shortDescription: "An online store that booked its own courier.",
         loopKey: "vestra",
+        skillIds: [id(13), id(14)],
         githubUrl: "https://github.com/Talhaahmad9",
         displayOrder: 2,
         publicationStatus: published,

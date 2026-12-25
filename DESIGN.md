@@ -202,7 +202,7 @@ Not measured: text over the moving smoke and under the see-through header. Check
 
 - **Display** (`display`): the name in the hero, on one line.
 - **Headline** (`headline`): section headings, balanced wrapping.
-- **Statement** (`statement`): the About paragraph. The contact sentence is the same voice, `clamp(27px, 3.7vw, 58px)` at line height 1.42.
+- **Statement** (`statement`): the About paragraph. In the bio, text between two asterisks, *like this*, is orange and the asterisks are dropped, also anywhere else the bio is shown or sent out. The contact sentence is the same voice, `clamp(27px, 3.7vw, 58px)` at line height 1.42.
 - **Title** (`title`): project names. Tool names are weight 600, `clamp(25px, 2.7vw, 42px)`.
 - **Lead** (`lead`), **Body** (`body`).
 - **Hand** (`hand`): "Hi, my name is" (`clamp(27px, 2.5vw, 38px)`), short hints, labels in drawings and the bot's bubble.

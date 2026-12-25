@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { getCvData } from "@/lib/public/cv";
 import { getDownloadFilename } from "@/lib/getDownloadFilename";
+import { dropAsterisks } from "@/lib/public/tool-links";
 
 export async function generateMetadata(): Promise<Metadata> {
   let title = "Talha Ahmad — Interactive CV | Full-Stack Developer";
@@ -185,7 +186,7 @@ export default async function CvPage() {
             </p>
             {siteContent.about.bioParagraphs.map((paragraph, i) => (
               <p key={i} className="mt-2 text-sm leading-relaxed text-platinum/80 print:text-gray-700">
-                {paragraph}
+                {dropAsterisks(paragraph)}
               </p>
             ))}
           </section>
