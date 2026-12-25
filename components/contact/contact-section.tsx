@@ -40,7 +40,7 @@ export default function ContactSection({ email, socials }: { email: string; soci
       <div className="mx-auto max-w-[1400px]">
         <SectionHeading>Tell me what you need</SectionHeading>
         <MailSentence email={email} />
-        <div className="mt-9 flex flex-wrap items-center gap-x-[30px] gap-y-1.5 text-[19px] text-text">
+        <div className="mt-9 flex flex-wrap items-center gap-x-[30px] gap-y-1.5 text-[19px] text-text-soft">
           <span className="hidden scripted:inline-flex">
             <CopyAddress email={email} />
           </span>

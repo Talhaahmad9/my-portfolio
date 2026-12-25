@@ -5,8 +5,9 @@ import ButtonLink from "@/components/shared/button-link";
 import { CONTACT_CHOICES, mailtoHref } from "@/lib/public/contact";
 
 // app/globals.css sets `font: inherit` on select, so size and weight come from the paragraph.
+// The line height needs `!` to beat it.
 const SELECT =
-  "min-h-11 max-w-full cursor-pointer appearance-none rounded-none border-0 border-b-[3px] border-orange bg-transparent px-[0.1em] text-ellipsis tracking-[inherit] text-orange [field-sizing:content] hover:border-white hover:text-text";
+  "min-h-11 leading-[1.1]! max-w-full cursor-pointer appearance-none rounded-none border-0 border-b-[3px] border-orange bg-transparent px-[0.1em] text-ellipsis tracking-[inherit] text-orange [field-sizing:content] hover:border-white hover:text-text";
 const OPTION = "bg-page text-base font-normal text-text";
 
 function Choice({ choice, onChange }: { choice: keyof typeof CONTACT_CHOICES; onChange: () => void }) {
@@ -45,8 +46,14 @@ export default function MailSentence({ email }: { email: string }) {
         ref={sentence}
         className="mt-[clamp(28px,3.6vw,52px)] max-w-[22em] text-[clamp(27px,3.7vw,58px)] leading-[1.42] font-[560] tracking-[-0.025em] text-text"
       >
-        Hi Talha, I need <Choice choice="what" onChange={read} /> for <Choice choice="who" onChange={read} />, and I want
-        to start <Choice choice="when" onChange={read} />.
+        Hi Talha, I need <Choice choice="what" onChange={read} /> for{" "}
+        <span className="whitespace-nowrap">
+          <Choice choice="who" onChange={read} />,
+        </span>{" "}
+        and I want to start{" "}
+        <span className="whitespace-nowrap">
+          <Choice choice="when" onChange={read} />.
+        </span>
       </p>
       <div className="mt-8">
         <ButtonLink variant="solid" href={picked ? mailtoHref(email, picked) : `mailto:${email}`}>

@@ -111,6 +111,35 @@ test("no sideways scroll at 360px with the longest choices", async ({ page }) =>
   expect(await past()).toBe(0);
 });
 
+test("the comma and the full stop stay with their selects at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  /** Marks that do not start beside their select, on its line. */
+  const strays = () =>
+    contact(page)
+      .locator("select")
+      .evaluateAll((all) =>
+        all.slice(1).flatMap((el) => {
+          const mark = el.nextSibling!;
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          const at = range.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          const middle = at.top + at.height / 2;
+          const beside = middle > box.top && middle < box.bottom && at.left >= box.right - 1;
+          return beside ? [] : [mark.textContent];
+        })
+      );
+
+  expect(await strays()).toEqual([]);
+
+  await select(page, "What you need").selectOption("a full-stack developer");
+  await select(page, "Who it is for").selectOption("a side project");
+  await select(page, "When to start").selectOption("in a month or two");
+  expect(await strays()).toEqual([]);
+});
+
 test("axe passes for Courses and Contact", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const { violations } = await new AxeBuilder({ page }).include("#certifications").include("#contact").analyze();
