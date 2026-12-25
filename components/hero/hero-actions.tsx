@@ -1,13 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Download, FolderGit2, Mail } from "lucide-react";
+import { Download, FolderGit2, Mail } from "lucide-react";
 import { EMAIL, GITHUB_URL } from "@/lib/config";
 import { getDownloadFilename } from "@/lib/getDownloadFilename";
 import { downloadFile } from "@/utils/downloadFile";
 import InlineLoader from "@/components/shared/InlineLoader";
+import ButtonLink from "@/components/shared/button-link";
 
 // ─── CTA Buttons (client island for hover animations) ─────────────────────────
 
@@ -26,7 +25,7 @@ export default function HeroActions({
   ctaPrimaryText = "Hire Me",
   ctaPrimaryHref = `mailto:${EMAIL}`,
   ctaSecondaryText = "View my work",
-  ctaSecondaryHref = "#projects",
+  ctaSecondaryHref = "#work",
 }: HeroActionsProps) {
   const [loading, setLoading] = useState(false);
   const filename = getDownloadFilename(resumeLabel ?? null, resumeUrl ?? null);
@@ -48,19 +47,14 @@ export default function HeroActions({
     }
   }
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-start gap-3.5">
-      <motion.a
-        href={ctaPrimaryHref}
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.97 }}
-        className="inline-flex items-center gap-2 rounded-md bg-orangeWeb px-6 py-3.5 text-base font-semibold text-black transition-opacity hover:opacity-90"
-      >
+    <div className="mt-8 flex flex-wrap items-center justify-start gap-3">
+      <ButtonLink variant="solid" href={ctaPrimaryHref}>
         <Mail className="h-4 w-4" aria-hidden="true" />
         {ctaPrimaryText}
-      </motion.a>
+      </ButtonLink>
 
       {resumeUrl && (
-        <motion.a
+        <ButtonLink
           href="/api/resume/download"
           // same-origin download endpoint will provide Content-Disposition
           target="_blank"
@@ -68,9 +62,7 @@ export default function HeroActions({
           download={filename}
           onClick={handleDownload}
           aria-busy={loading}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.97 }}
-          className={`inline-flex items-center gap-2 rounded-md border border-orangeWeb px-6 py-3.5 text-base font-semibold transition-colors hover:bg-orangeWeb hover:text-black ${loading ? 'opacity-80 pointer-events-none' : 'text-orangeWeb'}`}
+          className={loading ? "pointer-events-none opacity-80" : ""}
         >
           {loading ? (
             <InlineLoader size={18} />
@@ -80,34 +72,15 @@ export default function HeroActions({
               Download CV
             </>
           )}
-        </motion.a>
+        </ButtonLink>
       )}
 
-      <motion.a
-        href={GITHUB_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.97 }}
-        className="inline-flex items-center gap-2 rounded-md border border-platinum px-6 py-3.5 text-base font-semibold text-platinum transition-colors hover:border-orangeWeb hover:text-orangeWeb"
-      >
+      <ButtonLink href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
         <FolderGit2 className="h-4 w-4" aria-hidden="true" />
         GitHub
-      </motion.a>
+      </ButtonLink>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 0.6 }}
-      >
-        <Link
-          href={ctaSecondaryHref}
-          className="inline-flex items-center gap-2 text-base text-platinum underline-offset-4 hover:text-orangeWeb hover:underline"
-        >
-          {ctaSecondaryText}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </motion.div>
+      <ButtonLink href={ctaSecondaryHref}>{ctaSecondaryText}</ButtonLink>
     </div>
   );
 }

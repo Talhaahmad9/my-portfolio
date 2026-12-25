@@ -141,7 +141,7 @@ export default function CertificateSlideshow({
       </div>
 
       <div className="relative mt-6">
-        <div className="overflow-hidden" ref={emblaRef}>
+        <div className="overflow-hidden" ref={emblaRef} data-carousel>
           <div className="flex touch-pan-y">
             {slides.map((slide, slideIndex) => (
               <div

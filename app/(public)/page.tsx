@@ -1,5 +1,4 @@
 // Server Component — no "use client" directive here.
-import Navbar        from "@/components/navigation/navbar";
 import { toJsonLd } from "@/lib/json-ld";
 import HeroSection   from "@/components/hero/hero-section";
 import AboutSection  from "@/components/about/about-section";
@@ -75,7 +74,6 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
       <SplashCursor />
-      <Navbar resumeUrl={resumeUrl} resumeLabel={resumeLabel} />
       <main>
         <HeroSection
           resumeUrl={resumeUrl}
@@ -90,6 +88,7 @@ export default async function Home() {
           ctaSecondaryText={siteContent.hero.ctaSecondaryText}
           ctaSecondaryHref={siteContent.hero.ctaSecondaryHref}
         />
+        <ProjectGrid projects={projects} />
         <ExperienceSection roles={experienceData.roles} education={experienceData.education} />
         <AboutSection
           heading={siteContent.identity.headline}
@@ -99,7 +98,6 @@ export default async function Home() {
           education={aboutHighlights.education}
           skills={skillGroups}
         />
-        <ProjectGrid projects={projects} />
         <WinsSection wins={awards} />
         <CertificationsSection certifications={certifications} />
         <Footer
