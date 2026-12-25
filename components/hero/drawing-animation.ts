@@ -50,7 +50,8 @@ export function createDrawing(root: Element) {
     tl.fromTo("[data-rocket]", { x: 0, y: 0 }, { x: 5, duration: 0.05, repeat: 13, yoyo: true, ease: "none" }, 10.5);
     tl.to('[data-wire="3"]', { autoAlpha: 0, duration: 0.3 }, 10.6);
     tl.to("[data-flame]", { scaleY: 1.35, duration: 0.2 }, 11.15);
-    tl.to("[data-rocket]", { y: -1500, duration: 1.25, ease: "power2.in" }, 11.2);
+    // Far enough to leave a phone screen; the longer time keeps the launch itself at the preview's speed.
+    tl.to("[data-rocket]", { y: -5000, duration: 1.867, ease: "power2.in" }, 11.2);
     label("4", 12.15);
     tl.to("[data-arcs]", { autoAlpha: 1, duration: 0.05 }, 11.5);
     tl.to("[data-dots]", { autoAlpha: 0, duration: 0.05 }, 11.5);

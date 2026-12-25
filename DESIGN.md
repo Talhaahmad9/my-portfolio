@@ -124,6 +124,8 @@ This is the approved redesign. It is not what the current site looks like. The s
 7. **Clock and links row.** The preview uses the soft text colour. Build `text`, which is far easier to read over the smoke.
 8. **Shadow over the smoke.** The greeting, role, sentence and clock and links row have a soft shadow in the page colour (`text-shadow-over-smoke`), so they stay readable over bright smoke. The name and buttons do not.
 9. **The blink.** The preview holds the eyes shut for 2.7s between blinks. Build a quick blink (0.07s to close, 0.07s to open), then 2.7s with the eyes open, starting with the wait.
+10. **The rocket's flight.** The preview's rocket rises 1500 units in 1.25s and, on phones, stops over the buttons. Build 5000 units in 1.867s: the same launch, and it leaves the screen.
+11. **No pause control.** The hero's looping motion has no pause control, so it does not meet WCAG 2.2.2. This is a design choice. Reduced motion still stops it.
 
 ## Overview
 
@@ -253,7 +255,7 @@ GSAP for the drawings, plain CSS for the rest. Loops pause when off screen.
 
 | Part | Timing |
 | --- | --- |
-| Hero story | About 15s, repeating. Line 0.8s, sketch 0.9s, app wipe 0.8s, pops 0.45s with a small overshoot, rocket 1.25s ease in |
+| Hero story | About 15s, repeating. Line 0.8s, sketch 0.9s, app wipe 0.8s, pops 0.45s with a small overshoot, rocket 1.867s ease in |
 | Avatar | Gentle typing bob (0.14 to 0.55s), blink about every 3s, laughs at the launch and when clicked |
 | Name | Letters near the cursor thin from 800 to 420, lift slightly and turn orange, easing toward the target |
 | Typewriter | 60ms to type, 35ms to delete, 2s hold, 0.4s pause |

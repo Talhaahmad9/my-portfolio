@@ -149,3 +149,6 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 - [ ] First-load JavaScript 200 KB compressed or less
 - [ ] Every image 150 KB or less
 - [ ] `npm run lint` and `npx tsc --noEmit` pass
+
+- Locally, run lint, the type check and `npm test`. Run a browser test only when you wrote or changed that test, and only that file. Do not run the full browser suite locally: GitHub runs it on every pull request, and nothing merges until it passes.
+- Do not run extra clean-up passes, measurements or repeat checks unless asked.
