@@ -72,6 +72,7 @@ export async function seed(uri: string, marker: string): Promise<void> {
         slug: "llm-project-generator",
         shortDescription: "A Python package on PyPI that sets up a tested chatbot project with one command.",
         skillIds: [id(3)],
+        loopKey: "llm-project-generator",
         images: ["/logo.png"],
         demoUrl: "https://pypi.org/project/llm-project-generator/",
         displayOrder: 1,
@@ -87,6 +88,11 @@ export async function seed(uri: string, marker: string): Promise<void> {
         displayOrder: 2,
         publicationStatus: published,
       },
+      { _id: id(17), title: "Simulation Engine", slug: "simulation-engine", shortDescription: "AI characters in one story.", loopKey: "simulation-engine", displayOrder: 3, publicationStatus: published },
+      { _id: id(18), title: "NextForge", slug: "nextforge", shortDescription: "A starter for Next.js apps.", loopKey: "nextforge", displayOrder: 4, publicationStatus: published },
+      { _id: id(19), title: "Stow", slug: "stow", shortDescription: "Save now, sort later.", loopKey: "stow", displayOrder: 5, publicationStatus: published },
+      // No loop picked: it shows its picture.
+      { _id: id(20), title: "Picture Only", slug: "picture-only", shortDescription: "A project with a picture.", images: ["/logo.png"], displayOrder: 6, publicationStatus: published },
       // Drafts for the admin tests. They have a picture already, so saving uploads nothing.
       {
         _id: id(11),

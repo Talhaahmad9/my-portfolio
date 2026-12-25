@@ -65,7 +65,7 @@ test("a tap picks, and the name stays where it was", async ({ browser, baseURL }
 test("with scripts off every project shows its text and link", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
   await page.goto("/");
-  await expect(work(page).getByRole("heading", { level: 2 })).toHaveText("Things I've built");
+  await expect(work(page).getByRole("heading", { level: 2 })).toHaveText("Things I’ve built");
   for (const { title, text, tools, link, href } of PROJECTS) {
     await expect(nameOf(page, title)).toBeVisible();
     await expect(panel(page, title)).toContainText(text);
@@ -78,15 +78,40 @@ test("with scripts off every project shows its text and link", async ({ browser,
   await page.close();
 });
 
-test("reduced motion shows a still loop", async ({ page }) => {
+// What each drawing shows at its "still" time, and not at its start.
+const LOOPS = [
+  { title: "Market Mayhem", alt: /^Drawing: a price line/, shown: ".over" },
+  { title: "LLM Project Generator", alt: /^Drawing: one typed command/, shown: ".rd" },
+  { title: "Vestra", alt: /^Drawing: an order/, shown: ".t2" },
+  { title: "Simulation Engine", alt: /^Drawing: a director/, shown: ".s3" },
+  { title: "NextForge", alt: /^Drawing: sign-in/, shown: ".d1" },
+  { title: "Stow", alt: /^Drawing: a link/, shown: ".a1" },
+];
+
+for (const { title, alt, shown } of LOOPS) {
+  test(`the ${title} loop starts when picked`, async ({ page }) => {
+    await open(page);
+    await nameOf(page, title).hover();
+    await expect(loop(page, title)).toHaveAttribute("aria-label", alt);
+    const before = await frame(page, title);
+    await expect.poll(() => frame(page, title)).not.toBe(before);
+  });
+
+  test(`reduced motion shows the ${title} loop still`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    await nameOf(page, title).hover();
+    await expect(loop(page, title)).toHaveAttribute("aria-label", alt);
+    await expect(loop(page, title).locator(shown)).toHaveCSS("opacity", "1");
+    const before = await frame(page, title);
+    await page.waitForTimeout(700);
+    expect(await frame(page, title)).toBe(before);
+  });
+}
+
+test("reduced motion does not wipe the frame in", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  await expect(loop(page, "Market Mayhem")).toHaveAttribute("aria-label", /^Drawing: a price line/);
-  const before = await frame(page, "Market Mayhem");
-  await page.waitForTimeout(700);
-  expect(await frame(page, "Market Mayhem")).toBe(before);
-  // 5.6s: the round is over.
-  await expect(loop(page, "Market Mayhem").locator(".over")).toHaveCSS("opacity", "1");
   await expect(panel(page, "Market Mayhem").locator("[data-frame]")).toHaveCSS("animation-name", "none");
 });
 
@@ -124,9 +149,9 @@ test("only the picked loop is left", async ({ page }) => {
 
 test("a project without a loop shows its picture", async ({ page }) => {
   await open(page);
-  await nameOf(page, "LLM Project Generator").hover();
-  await expect(panel(page, "LLM Project Generator").getByRole("img", { name: "Picture of LLM Project Generator" })).toBeVisible();
-  await expect(panel(page, "LLM Project Generator").locator("svg")).toHaveCount(0);
+  await nameOf(page, "Picture Only").hover();
+  await expect(panel(page, "Picture Only").getByRole("img", { name: "Picture of Picture Only" })).toBeVisible();
+  await expect(panel(page, "Picture Only").locator("svg")).toHaveCount(0);
 });
 
 test("no sideways scroll at 360px", async ({ page }) => {

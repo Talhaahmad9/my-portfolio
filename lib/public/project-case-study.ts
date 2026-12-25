@@ -51,7 +51,7 @@ export async function getPublicCaseStudyBySlug(slug: string): Promise<PublicCase
 
   const doc = (await ProjectModel.findOne({
     slug: slug.trim().toLowerCase(),
-      publicationStatus: "published",
+    publicationStatus: "published",
   }).lean()) as unknown as (IProject & { _id: Types.ObjectId }) | null;
 
   if (!doc) return null;

@@ -8,7 +8,7 @@ export default function WorkSection({ projects }: { projects: PublicProject[] })
     <Section id="work">
       {/* Old address: the hero button saved in the database points here. */}
       <span id="projects" className="absolute top-0" />
-      <SectionHeading>Things I&apos;ve built</SectionHeading>
+      <SectionHeading>Things I’ve built</SectionHeading>
       {projects.length === 0 ? (
         <p className="mt-9 text-body text-text-soft">Projects are coming soon.</p>
       ) : (

@@ -22,6 +22,10 @@ export const T = (x: number, y: number, s: number, t: string, o = "") =>
 export const H = (x: number, y: number, s: number, t: string, o = "") =>
   `<text x="${x}" y="${y}" font-family="var(--font-patrick)" font-weight="400" font-size="${s}" fill="${Y}" ${o}>${t}</text>`;
 
+/** Monospace text, spaces kept. */
+export const M = (x: number, y: number, s: number, t: string, o = "") =>
+  `<text x="${x}" y="${y}" font-size="${s}" font-family="ui-monospace,Consolas,Menlo,monospace" fill="${CR}" xml:space="preserve" ${o}>${t}</text>`;
+
 export const R = (x: number, y: number, w: number, h: number, r: number, f: string, o = "") =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
 
@@ -42,6 +46,15 @@ export const kit = (tl: gsap.core.Timeline, svg: SVGSVGElement) => {
     hide: (q: string, t: number, d = 0.25) => tl.to($q(q), { autoAlpha: 0, duration: d }, t),
     draw: (q: string, t: number, d: number, e = "none") =>
       tl.fromTo($q(q), { strokeDashoffset: 100, autoAlpha: 1 }, { strokeDashoffset: 0, autoAlpha: 1, autoRound: false, duration: d, ease: e }, t),
+    /** Types out the text the element already holds. */
+    type: (q: string, t: number, d: number) => {
+      const el = $q(q)[0];
+      const full = el.textContent ?? "";
+      const p = { n: 0 };
+      tl.fromTo(p, { n: 0 }, { n: full.length, duration: d, ease: "none", onUpdate: () => {
+        el.textContent = full.slice(0, Math.round(p.n));
+      } }, t);
+    },
     set: (q: string, t: number, text: string) =>
       tl.call(() => {
         $q(q)[0].textContent = text;
