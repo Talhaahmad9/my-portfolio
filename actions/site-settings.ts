@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
+import { timelineYearSchema } from "@/lib/validate";
 import { SiteSettingsModel, ISiteSettings } from "@/lib/db/models/SiteSettings";
 
 // ─── ZOD SCHEMAS FOR SECTION VALIDATION ────────────────────────────────────────
@@ -401,6 +402,28 @@ export async function updateSiteFooter(formData: FormData) {
   revalidateAdminRoutes();
   revalidatePath("/");
   revalidatePath("/cv");
+  return { success: true };
+}
+
+export async function updateSiteTimeline(formData: FormData) {
+  await requireAdmin();
+
+  const parsed = timelineYearSchema.safeParse(formData.get("timelineYear"));
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid timeline year" };
+  }
+
+  await connectDB();
+  const updateRes = await SiteSettingsModel.updateOne(
+    { key: "main" },
+    parsed.data === null ? { $unset: { timelineYear: 1 } } : { $set: { timelineYear: parsed.data } },
+    { upsert: false }
+  );
+  if (updateRes.matchedCount === 0) {
+    return { success: false, error: "SiteSettings singleton document not found." };
+  }
+
+  revalidateAdminRoutes();
   return { success: true };
 }
 

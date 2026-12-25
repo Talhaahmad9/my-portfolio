@@ -18,6 +18,8 @@ export interface PlainAward {
   issuer: string;
   placement?: string;
   score?: string;
+  scoreValue?: number;
+  scoreMax?: number;
   date: string;
   dateFormatted: string;
   summary?: string;
@@ -142,6 +144,8 @@ export async function getCanonicalAwards(): Promise<{
       issuer: doc.issuer ?? "",
       placement: doc.placement,
       score: doc.score,
+      scoreValue: doc.scoreValue,
+      scoreMax: doc.scoreMax,
       date: doc.date ? new Date(doc.date).toISOString() : "",
       dateFormatted: formatCmsDate(doc.date, "day") ?? "",
       summary: doc.summary,
