@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { objectIdSchema } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -35,7 +36,7 @@ const createEducationSchema = z.object({
 });
 
 const updateEducationSchema = z.object({
-  id: z.string().min(1, "Education ID is required"),
+  id: objectIdSchema,
   institution: z.string().trim().min(1, "Institution cannot be empty").max(150, "Institution is too long").optional(),
   degree: z.string().trim().min(1, "Degree cannot be empty").max(150, "Degree is too long").optional(),
   field: z.string().trim().max(150, "Field of study is too long").optional(),
@@ -262,7 +263,7 @@ export async function archiveEducation(id: string): Promise<ActionResult<PlainEd
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Education ID is required." };
     }
 
@@ -305,7 +306,7 @@ export async function deleteEducation(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Education ID is required." };
     }
 

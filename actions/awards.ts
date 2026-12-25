@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { checkScore, objectIdSchema, scoreFields } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -52,10 +53,11 @@ const createAwardSchema = z.object({
   featured: z.boolean().default(false),
   displayOrder: z.number().int().default(0),
   publicationStatus: z.enum(["draft", "published", "archived"]).default("draft"),
-});
+  ...scoreFields,
+}).superRefine(checkScore);
 
 const updateAwardSchema = z.object({
-  id: z.string().min(1, "Award ID is required"),
+  id: objectIdSchema,
   title: z.string().trim().min(1, "Award title cannot be empty").max(150, "Title is too long").optional(),
   awardType: z.enum(AWARD_TYPES as [AwardType, ...AwardType[]]).optional(),
   issuer: z.string().trim().max(100, "Issuer is too long").optional(),
@@ -71,9 +73,10 @@ const updateAwardSchema = z.object({
   featured: z.boolean().optional(),
   displayOrder: z.number().int().optional(),
   publicationStatus: z.enum(["draft", "published", "archived"]).optional(),
-});
+  ...scoreFields,
+}).superRefine(checkScore);
 
-export type CreateAwardInput = z.infer<typeof createAwardSchema>;
+export type CreateAwardInput = z.input<typeof createAwardSchema>;
 export type UpdateAwardInput = z.infer<typeof updateAwardSchema>;
 
 function revalidateAwardRoutes() {
@@ -186,6 +189,8 @@ export async function createAward(input: CreateAwardInput): Promise<ActionResult
       issuer: parsed.issuer || undefined,
       placement: parsed.placement || undefined,
       score: parsed.score || undefined,
+      scoreValue: parsed.scoreValue ?? undefined,
+      scoreMax: parsed.scoreMax ?? undefined,
       date: dateResult.date,
       summary: parsed.summary || undefined,
       description: parsed.description || undefined,
@@ -245,6 +250,12 @@ export async function updateAward(input: UpdateAwardInput): Promise<ActionResult
 
     if (parsed.score === "") unsetFields.score = 1;
     else if (parsed.score !== undefined) setFields.score = parsed.score;
+
+    // checkScore has made sure both are numbers, both null or both absent.
+    if (parsed.scoreValue === null) Object.assign(unsetFields, { scoreValue: 1, scoreMax: 1 });
+    else if (parsed.scoreValue !== undefined) {
+      Object.assign(setFields, { scoreValue: parsed.scoreValue, scoreMax: parsed.scoreMax });
+    }
 
     if (parsed.summary === "") unsetFields.summary = 1;
     else if (parsed.summary !== undefined) setFields.summary = parsed.summary;
@@ -337,7 +348,7 @@ export async function archiveAward(id: string): Promise<ActionResult<PlainAward>
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Award ID is required." };
     }
 
@@ -377,7 +388,7 @@ export async function deleteAward(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Award ID is required." };
     }
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { objectIdSchema } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -36,7 +37,7 @@ const createCertificationSchema = z.object({
 });
 
 const updateCertificationSchema = z.object({
-  id: z.string().min(1, "Certification ID is required"),
+  id: objectIdSchema,
   name: z.string().trim().min(1, "Certification name cannot be empty").max(150, "Name is too long").optional(),
   issuer: z.string().trim().min(1, "Issuer cannot be empty").max(150, "Issuer is too long").optional(),
   issueDateRaw: z.string().optional(),
@@ -301,7 +302,7 @@ export async function archiveCertification(id: string): Promise<ActionResult<Pla
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Certification ID is required." };
     }
 
@@ -341,7 +342,7 @@ export async function deleteCertification(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Certification ID is required." };
     }
 
@@ -400,7 +401,7 @@ export async function uploadCertificationMedia(id: string, formData: FormData): 
     await requireAdmin();
     await connectDB();
 
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Certification ID is required." };
     }
 
@@ -464,7 +465,7 @@ export async function removeCertificationMedia(id: string): Promise<ActionResult
     await requireAdmin();
     await connectDB();
 
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Certification ID is required." };
     }
 

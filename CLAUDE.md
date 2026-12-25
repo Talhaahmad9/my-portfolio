@@ -41,7 +41,8 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Mo
 - `actions/`: Server Actions, one file per content type
 - `components/`: public parts by section, `navigation/` (the header), `admin/`, `shared/` (button link, section and section heading), `effects/` (the cursor smoke)
 - `lib/public/`: reads for public pages
-- `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers
+- `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers (`project-form.ts` holds the project form state)
+- `lib/cms/`: shared content types and lists, such as the project loop keys in `loop-keys.ts`
 - `lib/db/`: `mongo.ts` and `models/`
 - `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `validate.ts`, `sanitize.ts`
 - `proxy.ts`: the Next.js middleware file
@@ -78,7 +79,7 @@ The admin check sits beside the data, not only in front of the page. All four he
 - Every function in `lib/admin/queries/` and every content action calls one of these first. New ones must too.
 - `proxy.ts` also redirects `/admin/dashboard/*`. It is a second layer, never the only one.
 - The role comes from the signed session token. Sessions are JWT and end after 24 hours without use.
-- There is one admin and no sign-up page.
+- There are two admin accounts and no sign-up page.
 
 ## Login limit
 
@@ -95,10 +96,11 @@ The admin check sits beside the data, not only in front of the page. All four he
 
 **All new and changed code validates input with Zod before it touches the database.**
 
-Not there yet:
+The schemas are in `lib/validate.ts`.
 
-- Older archive and delete actions only check the ID by hand. They still need Zod.
-- The project form is checked in parts. It gets one full schema in step 8 of the redesign.
+- The project form has one schema, `projectSchema`, for create and update, JSON fields included. Read it with `parseProjectForm` before any upload. A new project field goes in the schema.
+- A missing field is left unchanged. An emptied optional field is cleared. Errors name the field.
+- Record IDs go through `objectIdSchema`.
 
 Store plain text through `lib/sanitize.ts`. React escapes it on output. JSON-LD goes through `toJsonLd`.
 

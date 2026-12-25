@@ -4,14 +4,17 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import mongoose from "mongoose";
-import { IProject, ProjectModel, ITechnicalDecision, ITechnicalChallenge, IMetric, ISEOOverride } from "@/lib/db/models/Project";
+import { ICaseStudy, IProject, ISEOOverride, ProjectModel } from "@/lib/db/models/Project";
 import { EventModel } from "@/lib/db/models/Event";
 import { AwardModel } from "@/lib/db/models/Award";
 import { connectDB } from "@/lib/db/mongo";
-import { PublicationStatus } from "@/lib/cms/types";
-import { normalizeProjectBadgeLabel } from "@/lib/project-badges";
-import { projectSchema } from "@/lib/validate";
-import { sanitizeObject } from "@/lib/sanitize";
+import {
+  createProjectSchema,
+  MAX_PROJECT_IMAGES,
+  objectIdSchema,
+  parseProjectForm,
+  projectSchema,
+} from "@/lib/validate";
 import {
   cleanupObsoleteR2Objects,
   rollbackR2Uploads,
@@ -20,16 +23,14 @@ import {
 import { readUploads } from "@/lib/file-type";
 import { PROJECT_IMAGE_TYPES, PROJECT_IMAGE_TYPES_MESSAGE } from "@/lib/upload-limits";
 import { checkAdmin } from "@/lib/admin/require-admin";
-import {
-  validateRoleIds,
-  validateSkillIds,
-  validateSlugFormat,
-} from "@/lib/admin/project-validation";
-import { toPlainProject } from "@/lib/admin/queries/projects";
+import { validateRoleIds, validateSkillIds } from "@/lib/admin/project-validation";
+import { toPlainProject } from "@/lib/admin/to-plain-project";
 
 export interface ActionResult<T> {
   success: boolean;
   error?: string;
+  /** The form field the error belongs to. */
+  field?: string;
   data?: T;
   dependencies?: {
     events?: Array<{ id: string; title: string }>;
@@ -37,47 +38,7 @@ export interface ActionResult<T> {
   };
 }
 
-function parseStringArray(json: string | null): string[] {
-  if (!json) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(json) as unknown;
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed
-      .filter((item): item is string => typeof item === "string")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-  } catch {
-    return [];
-  }
-}
-
-function parseBoolean(value: FormDataEntryValue | null): boolean {
-  return value === "true" || value === "on";
-}
-
-function parseNumber(value: FormDataEntryValue | null): number {
-  if (typeof value !== "string") {
-    return 0;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? Math.trunc(parsed) : 0;
-}
-
-function normalizeOptionalString(value: string | undefined): string | undefined {
-  if (!value) {
-    return undefined;
-  }
-
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
+const TOO_MANY_IMAGES = `Image: a project can have at most ${MAX_PROJECT_IMAGES}`;
 
 interface UploadedImagesResult {
   keys: string[];
@@ -117,13 +78,16 @@ function getImageFiles(formData: FormData): File[] {
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 }
 
-function parseJsonField<T>(jsonStr: string | null): T | undefined {
-  if (!jsonStr) return undefined;
-  try {
-    return JSON.parse(jsonStr) as T;
-  } catch {
-    return undefined;
-  }
+function hasCaseStudy(study: ICaseStudy): boolean {
+  return Boolean(study.lead || study.steps?.length || study.sections?.length || study.facts?.length);
+}
+
+function hasSeo(seo: ISEOOverride): boolean {
+  return Boolean(seo.metaTitle || seo.metaDescription || seo.keywords?.length);
+}
+
+function slugTaken(slug: string): ActionResult<never> {
+  return { success: false, field: "slug", error: `Slug "${slug}" is already in use by another project.` };
 }
 
 export async function createProject(formData: FormData): Promise<ActionResult<IProject>> {
@@ -132,110 +96,36 @@ export async function createProject(formData: FormData): Promise<ActionResult<IP
     return { success: false, error: authError };
   }
 
-  await connectDB();
-
   let uploadedKeys: string[] = [];
   try {
-    const title = String(formData.get("title") ?? "").trim();
-    if (!title) {
-      return { success: false, error: "Title is required." };
-    }
+    const parsed = parseProjectForm(formData, createProjectSchema);
+    if (!parsed.success) return parsed;
+    // `existingImages` stays in `fields` on create: it is not in the model, so it is not stored.
+    const { skillIds, roleIds, caseStudy, seo, ...fields } = parsed.data;
 
-    const rawSlug = String(formData.get("slug") ?? "").trim().toLowerCase();
-    const slugErr = validateSlugFormat(rawSlug);
-    if (slugErr) {
-      return { success: false, error: slugErr };
-    }
+    await connectDB();
+    if (await ProjectModel.exists({ slug: fields.slug })) return slugTaken(fields.slug);
 
-    // Slug collision check
-    const slugExists = await ProjectModel.exists({ slug: rawSlug });
-    if (slugExists) {
-      return { success: false, error: `Slug "${rawSlug}" already exists. Slugs must be unique.` };
-    }
-
-    // Parse relationship ObjectIds
-    const rawSkillIds = parseStringArray(formData.get("skillIds")?.toString() ?? null);
-    const skillRes = await validateSkillIds(formData.has("skillIds") ? rawSkillIds : undefined);
-    if (skillRes.error) {
-      return { success: false, error: skillRes.error };
-    }
-
-    const rawRoleIds = parseStringArray(formData.get("roleIds")?.toString() ?? null);
-    const roleRes = await validateRoleIds(formData.has("roleIds") ? rawRoleIds : undefined);
-    if (roleRes.error) {
-      return { success: false, error: roleRes.error };
-    }
+    const skillRes = await validateSkillIds(skillIds);
+    if (skillRes.error) return { success: false, field: "skillIds", error: skillRes.error };
+    const roleRes = await validateRoleIds(roleIds);
+    if (roleRes.error) return { success: false, field: "roleIds", error: roleRes.error };
 
     const imageFiles = getImageFiles(formData);
-    const uploadedImages = await uploadImages(imageFiles);
-    uploadedKeys = uploadedImages.keys;
+    if (imageFiles.length > MAX_PROJECT_IMAGES) return { success: false, error: TOO_MANY_IMAGES };
+    const uploaded = await uploadImages(imageFiles);
+    uploadedKeys = uploaded.keys;
 
-    const legacyRaw = {
-      title,
-      images: uploadedImages.urls,
-      imageFit: String(formData.get("imageFit") ?? "cover"),
-      githubUrl: String(formData.get("githubUrl") ?? ""),
-      badge: String(formData.get("badge") ?? ""),
-    };
-
-    const parsedLegacy = projectSchema.safeParse(legacyRaw);
-    if (!parsedLegacy.success) {
-      if (uploadedKeys.length > 0) await rollbackR2Uploads(uploadedKeys);
-      return { success: false, error: parsedLegacy.error.issues[0]?.message ?? "Invalid project data" };
-    }
-
-    const sanitizedLegacy = sanitizeObject(parsedLegacy.data);
-
-    // Canonical fields
-    const tagline = normalizeOptionalString(formData.get("tagline")?.toString());
-    const shortDescription = normalizeOptionalString(formData.get("shortDescription")?.toString());
-    const longDescription = normalizeOptionalString(formData.get("longDescription")?.toString());
-    const publicationStatus = (formData.get("publicationStatus")?.toString() as PublicationStatus) || "draft";
-    const projectType = normalizeOptionalString(formData.get("projectType")?.toString()) as IProject["projectType"];
-    const category = normalizeOptionalString(formData.get("category")?.toString()) as IProject["category"];
-    const documentationUrl = normalizeOptionalString(formData.get("documentationUrl")?.toString());
-    const demoUrl = normalizeOptionalString(formData.get("demoUrl")?.toString());
-    const architectureOverview = normalizeOptionalString(formData.get("architectureOverview")?.toString());
-    const architectureDiagramUrl = normalizeOptionalString(formData.get("architectureDiagramUrl")?.toString());
-
-    // JSON Subdocuments
-    const technicalDecisions = parseJsonField<ITechnicalDecision[]>(formData.get("technicalDecisions")?.toString() ?? null);
-    const challenges = parseJsonField<ITechnicalChallenge[]>(formData.get("challenges")?.toString() ?? null);
-    const outcomes = parseJsonField<string[]>(formData.get("outcomes")?.toString() ?? null);
-    const metrics = parseJsonField<IMetric[]>(formData.get("metrics")?.toString() ?? null);
-    const seo = parseJsonField<ISEOOverride>(formData.get("seo")?.toString() ?? null);
-
-    const newProjectDoc: Partial<IProject> = {
-      ...sanitizedLegacy,
-      githubUrl: normalizeOptionalString(sanitizedLegacy.githubUrl),
-      badge: normalizeProjectBadgeLabel(sanitizedLegacy.badge),
-
-      // Sync featured with isFeatured (fallback to false if missing)
-      isFeatured: formData.has("isFeatured") ? parseBoolean(formData.get("isFeatured")) : false,
-      displayOrder: formData.has("displayOrder") ? parseNumber(formData.get("displayOrder")) : 0,
-
-      // Canonical fields
-      slug: rawSlug,
-      tagline,
-      shortDescription,
-      longDescription,
-      publicationStatus,
-      projectType,
-      category,
-      documentationUrl,
-      demoUrl,
-      architectureOverview,
-      architectureDiagramUrl,
-      technicalDecisions: technicalDecisions ?? [],
-      challenges: challenges ?? [],
-      outcomes: outcomes ?? [],
-      metrics: metrics ?? [],
+    const created = await ProjectModel.create({
+      // An empty box means the field is not stored at all.
+      ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== "")),
+      images: uploaded.urls,
       skillIds: skillRes.objectIds ?? [],
       roleIds: roleRes.objectIds ?? [],
-      seo: seo ?? undefined,
-    };
+      caseStudy: caseStudy && hasCaseStudy(caseStudy) ? caseStudy : undefined,
+      seo: seo && hasSeo(seo) ? seo : undefined,
+    });
 
-    const created = await ProjectModel.create(newProjectDoc);
     revalidatePath("/admin/dashboard/projects");
     revalidatePath("/");
     revalidatePath("/cv");
@@ -243,10 +133,7 @@ export async function createProject(formData: FormData): Promise<ActionResult<IP
       revalidatePath(`/projects/${created.slug}`);
     }
 
-    return {
-      success: true,
-      data: toPlainProject(created.toObject()),
-    };
+    return { success: true, data: toPlainProject(created.toObject()) };
   } catch (error: unknown) {
     if (uploadedKeys.length > 0) {
       await rollbackR2Uploads(uploadedKeys);
@@ -265,170 +152,66 @@ export async function updateProject(
     return { success: false, error: authError };
   }
 
-  await connectDB();
-
   let newUploadedKeys: string[] = [];
   try {
-    const parsedId = z.string().min(1).safeParse(id);
-    if (!parsedId.success || !mongoose.Types.ObjectId.isValid(id)) {
+    const parsedId = objectIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return { success: false, error: "Invalid project id" };
     }
 
-    const existingProject = await ProjectModel.findById(parsedId.data).lean<IProject>();
-    if (!existingProject) {
+    const parsed = parseProjectForm(formData, projectSchema);
+    if (!parsed.success) return parsed;
+    const { skillIds, roleIds, caseStudy, seo, existingImages, ...fields } = parsed.data;
+
+    await connectDB();
+    const existing = await ProjectModel.findById(parsedId.data).lean<IProject>();
+    if (!existing) {
       return { success: false, error: "Project not found" };
     }
 
-    // Slug validation and collision check if slug is supplied
-    let cleanSlug: string | undefined = undefined;
-    if (formData.has("slug")) {
-      const rawSlug = String(formData.get("slug") ?? "").trim().toLowerCase();
-      const slugErr = validateSlugFormat(rawSlug);
-      if (slugErr) {
-        return { success: false, error: slugErr };
-      }
-
-      const slugExists = await ProjectModel.exists({
-        slug: rawSlug,
-        _id: { $ne: parsedId.data },
-      });
-      if (slugExists) {
-        return { success: false, error: `Slug "${rawSlug}" is already in use by another project.` };
-      }
-      cleanSlug = rawSlug;
+    if (fields.slug && (await ProjectModel.exists({ slug: fields.slug, _id: { $ne: parsedId.data } }))) {
+      return slugTaken(fields.slug);
     }
 
-    // Validate relationships if present
-    let skillObjectIds: mongoose.Types.ObjectId[] | undefined = undefined;
-    if (formData.has("skillIds")) {
-      const rawSkillIds = parseStringArray(formData.get("skillIds")?.toString() ?? null);
-      const skillRes = await validateSkillIds(rawSkillIds);
-      if (skillRes.error) {
-        return { success: false, error: skillRes.error };
-      }
-      skillObjectIds = skillRes.objectIds;
-    }
+    const skillRes = await validateSkillIds(skillIds);
+    if (skillRes.error) return { success: false, field: "skillIds", error: skillRes.error };
+    const roleRes = await validateRoleIds(roleIds);
+    if (roleRes.error) return { success: false, field: "roleIds", error: roleRes.error };
 
-    let roleObjectIds: mongoose.Types.ObjectId[] | undefined = undefined;
-    if (formData.has("roleIds")) {
-      const rawRoleIds = parseStringArray(formData.get("roleIds")?.toString() ?? null);
-      const roleRes = await validateRoleIds(rawRoleIds);
-      if (roleRes.error) {
-        return { success: false, error: roleRes.error };
-      }
-      roleObjectIds = roleRes.objectIds;
-    }
-
-    // R2 image handling
-    const existingImages = Array.isArray(existingProject.images) ? existingProject.images : [];
-    const keptExistingImages = formData.has("existingImages")
-      ? parseStringArray(formData.get("existingImages")?.toString() ?? null).filter((url) => existingImages.includes(url))
-      : existingImages;
-
-    const removedImages = existingImages.filter((url) => !keptExistingImages.includes(url));
-
-    const uploadedImages = await uploadImages(getImageFiles(formData));
-    newUploadedKeys = uploadedImages.keys;
-
-    const finalImages = [...keptExistingImages, ...uploadedImages.urls];
-
-    // Build update $set and $unset
+    // A field that was not sent stays as it is. An empty one is removed.
     const setFields: Record<string, unknown> = {};
     const unsetFields: Record<string, 1> = {};
-
-    // Legacy fields handling
-    if (formData.has("title")) setFields.title = String(formData.get("title")).trim();
-    if (formData.has("imageFit")) setFields.imageFit = String(formData.get("imageFit"));
-    if (formData.has("isFeatured")) {
-      setFields.isFeatured = parseBoolean(formData.get("isFeatured"));
-    }
-    if (formData.has("displayOrder")) {
-      setFields.displayOrder = parseNumber(formData.get("displayOrder"));
-    }
-
-    // Optional string fields with clear semantics
-    const handleOptionalString = (formKey: string, dbField: string) => {
-      if (formData.has(formKey)) {
-        const val = String(formData.get(formKey) ?? "").trim();
-        if (val.length > 0) {
-          setFields[dbField] = val;
-        } else {
-          unsetFields[dbField] = 1;
-        }
+    const stored = existing as unknown as Record<string, unknown>;
+    const change = (key: string, value: unknown) => {
+      if (value === undefined) return;
+      if (value === "") {
+        unsetFields[key] = 1;
+        return;
       }
+      // Do not add an empty list to a project that has none.
+      const before = stored[key];
+      if (Array.isArray(value) && value.length === 0 && !(Array.isArray(before) && before.length > 0)) return;
+      setFields[key] = value;
     };
 
-    handleOptionalString("githubUrl", "githubUrl");
-    handleOptionalString("badge", "badge");
-    if (setFields.badge) {
-      setFields.badge = normalizeProjectBadgeLabel(String(setFields.badge));
-    }
+    for (const [key, value] of Object.entries(fields)) change(key, value);
+    change("skillIds", skillRes.objectIds);
+    change("roleIds", roleRes.objectIds);
+    if (caseStudy) change("caseStudy", hasCaseStudy(caseStudy) ? caseStudy : "");
+    if (seo) change("seo", hasSeo(seo) ? seo : "");
 
-    if (cleanSlug !== undefined) setFields.slug = cleanSlug;
-    handleOptionalString("tagline", "tagline");
-    handleOptionalString("shortDescription", "shortDescription");
-    handleOptionalString("longDescription", "longDescription");
-    handleOptionalString("documentationUrl", "documentationUrl");
-    handleOptionalString("demoUrl", "demoUrl");
-    handleOptionalString("architectureOverview", "architectureOverview");
-    handleOptionalString("architectureDiagramUrl", "architectureDiagramUrl");
+    const existingUrls = Array.isArray(existing.images) ? existing.images : [];
+    const kept = existingImages ? existingImages.filter((url) => existingUrls.includes(url)) : existingUrls;
+    const removed = existingUrls.filter((url) => !kept.includes(url));
 
-    if (formData.has("publicationStatus")) {
-      setFields.publicationStatus = String(formData.get("publicationStatus"));
+    const imageFiles = getImageFiles(formData);
+    if (imageFiles.length > 0 && kept.length + imageFiles.length > MAX_PROJECT_IMAGES) {
+      return { success: false, error: TOO_MANY_IMAGES };
     }
-    if (formData.has("projectType")) {
-      const pType = String(formData.get("projectType") ?? "").trim();
-      if (pType) setFields.projectType = pType;
-      else unsetFields.projectType = 1;
-    }
-    if (formData.has("category")) {
-      const cat = String(formData.get("category") ?? "").trim();
-      if (cat) setFields.category = cat;
-      else unsetFields.category = 1;
-    }
-
-    // Always update images if images were altered or files uploaded
-    setFields.images = finalImages;
-
-    // Subdocuments / Arrays
-    if (formData.has("technicalDecisions")) {
-      const decs = parseJsonField<ITechnicalDecision[]>(formData.get("technicalDecisions")?.toString() ?? null);
-      if (decs && decs.length > 0) setFields.technicalDecisions = decs;
-      else setFields.technicalDecisions = [];
-    }
-
-    if (formData.has("challenges")) {
-      const chs = parseJsonField<ITechnicalChallenge[]>(formData.get("challenges")?.toString() ?? null);
-      if (chs && chs.length > 0) setFields.challenges = chs;
-      else setFields.challenges = [];
-    }
-
-    if (formData.has("outcomes")) {
-      const outs = parseJsonField<string[]>(formData.get("outcomes")?.toString() ?? null);
-      if (outs && outs.length > 0) setFields.outcomes = outs;
-      else setFields.outcomes = [];
-    }
-
-    if (formData.has("metrics")) {
-      const mets = parseJsonField<IMetric[]>(formData.get("metrics")?.toString() ?? null);
-      if (mets && mets.length > 0) setFields.metrics = mets;
-      else setFields.metrics = [];
-    }
-
-    if (formData.has("seo")) {
-      const seoObj = parseJsonField<ISEOOverride>(formData.get("seo")?.toString() ?? null);
-      if (seoObj && (seoObj.metaTitle || seoObj.metaDescription || (seoObj.keywords && seoObj.keywords.length > 0))) {
-        setFields.seo = seoObj;
-      } else {
-        unsetFields.seo = 1;
-      }
-    }
-
-    if (skillObjectIds !== undefined) {
-      setFields.skillIds = skillObjectIds;
-    }
-    if (roleObjectIds !== undefined) {
-      setFields.roleIds = roleObjectIds;
+    const uploaded = await uploadImages(imageFiles);
+    newUploadedKeys = uploaded.keys;
+    if (removed.length > 0 || uploaded.urls.length > 0) {
+      setFields.images = [...kept, ...uploaded.urls];
     }
 
     const updateOps: { $set?: Record<string, unknown>; $unset?: Record<string, 1> } = {};
@@ -447,8 +230,8 @@ export async function updateProject(
       return { success: false, error: "Project not found" };
     }
 
-    if (removedImages.length > 0) {
-      await cleanupObsoleteR2Objects(removedImages);
+    if (removed.length > 0) {
+      await cleanupObsoleteR2Objects(removed);
     }
 
     revalidatePath("/admin/dashboard/projects");
@@ -457,14 +240,11 @@ export async function updateProject(
     if (updated.slug) {
       revalidatePath(`/projects/${updated.slug}`);
     }
-    if (existingProject.slug && existingProject.slug !== updated.slug) {
-      revalidatePath(`/projects/${existingProject.slug}`);
+    if (existing.slug && existing.slug !== updated.slug) {
+      revalidatePath(`/projects/${existing.slug}`);
     }
 
-    return {
-      success: true,
-      data: toPlainProject(updated),
-    };
+    return { success: true, data: toPlainProject(updated) };
   } catch (error: unknown) {
     if (newUploadedKeys.length > 0) {
       await rollbackR2Uploads(newUploadedKeys);
@@ -482,8 +262,7 @@ export async function deleteProject(id: string): Promise<ActionResult<null>> {
 
   await connectDB();
 
-  const parsedId = z.string().min(1).safeParse(id);
-  if (!parsedId.success || !mongoose.Types.ObjectId.isValid(id)) {
+  if (!objectIdSchema.safeParse(id).success) {
     return { success: false, error: "Invalid project id" };
   }
 
@@ -578,7 +357,7 @@ export async function updateProjectOrder(ids: string[]): Promise<ActionResult<nu
 
   await connectDB();
 
-  const parsed = z.array(z.string().min(1)).safeParse(ids);
+  const parsed = z.array(objectIdSchema).safeParse(ids);
   if (!parsed.success) {
     return { success: false, error: "Invalid project order payload" };
   }

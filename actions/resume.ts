@@ -12,7 +12,7 @@ import {
   uploadToR2,
 } from "@/lib/r2";
 import { readUploads } from "@/lib/file-type";
-import { resumeSchema } from "@/lib/validate";
+import { objectIdSchema, resumeSchema } from "@/lib/validate";
 
 interface ActionResult<T> {
   success: boolean;
@@ -96,7 +96,7 @@ export async function setActiveResume(id: string): Promise<ActionResult<null>> {
     return { success: false, error: authError };
   }
 
-  const parsedId = z.string().min(1, "Invalid resume id").safeParse(id);
+  const parsedId = objectIdSchema.safeParse(id);
   if (!parsedId.success) {
     return { success: false, error: parsedId.error.issues[0]?.message ?? "Invalid resume id" };
   }
@@ -132,7 +132,7 @@ export async function deleteResume(id: string): Promise<ActionResult<null>> {
     return { success: false, error: authError };
   }
 
-  const parsedId = z.string().min(1, "Invalid resume id").safeParse(id);
+  const parsedId = objectIdSchema.safeParse(id);
   if (!parsedId.success) {
     return { success: false, error: parsedId.error.issues[0]?.message ?? "Invalid resume id" };
   }

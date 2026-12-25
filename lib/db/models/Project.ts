@@ -1,5 +1,6 @@
 import "server-only";
 import mongoose, { Document, Model, Schema, Types } from "mongoose";
+import { LOOP_KEYS, LoopKey } from "@/lib/cms/loop-keys";
 import { PublicationStatus } from "@/lib/cms/types";
 
 export interface ITechnicalDecision {
@@ -28,7 +29,16 @@ export interface ISEOOverride {
   keywords?: string[];
 }
 
+export interface ICaseStudy {
+  lead?: string;
+  steps?: { title: string; text: string }[];
+  sections?: { heading: string; text: string }[];
+  facts?: { label: string; value: string }[];
+}
+
 export interface IProject extends Document {
+  caseStudy?: ICaseStudy;
+  loopKey?: LoopKey;
   title: string;
   slug?: string;
   tagline?: string;
@@ -105,8 +115,21 @@ const SEOOverrideSchema = new Schema<ISEOOverride>(
   { _id: false }
 );
 
+const CaseStudySchema = new Schema<ICaseStudy>(
+  {
+    lead: { type: String, trim: true },
+    steps: [{ _id: false, title: { type: String, required: true }, text: { type: String, required: true } }],
+    sections: [{ _id: false, heading: { type: String, required: true }, text: { type: String, required: true } }],
+    facts: [{ _id: false, label: { type: String, required: true }, value: { type: String, required: true } }],
+  },
+  { _id: false }
+);
+
 const ProjectSchema = new Schema<IProject>(
   {
+    // No default, so a project without a case study stores none.
+    caseStudy: { type: CaseStudySchema },
+    loopKey: { type: String, enum: LOOP_KEYS },
     title: { type: String, required: true, trim: true },
     slug: { type: String, trim: true, lowercase: true },
     tagline: { type: String, trim: true },

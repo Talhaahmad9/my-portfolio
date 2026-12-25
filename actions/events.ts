@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { objectIdSchema } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -55,7 +56,7 @@ const createEventSchema = z.object({
 });
 
 const updateEventSchema = z.object({
-  id: z.string().min(1, "Event ID is required"),
+  id: objectIdSchema,
   title: z.string().trim().min(1, "Event title cannot be empty").max(150, "Title is too long").optional(),
   eventType: z.enum(EVENT_TYPES as [EventType, ...EventType[]]).optional(),
   organizer: z.string().trim().max(100, "Organizer name is too long").optional(),
@@ -339,7 +340,7 @@ export async function archiveEvent(id: string): Promise<ActionResult<PlainEvent>
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Event ID is required." };
     }
 
@@ -379,7 +380,7 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Event ID is required." };
     }
 
