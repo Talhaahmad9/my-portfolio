@@ -95,7 +95,9 @@ test("by touch the first tap picks and the second opens", async ({ browser, base
 });
 
 test("forward reopens the panel, and a refresh shows the full page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 400 });
   await home(page);
+  const before = await scrollY(page);
   await link(page).click();
   await expectOpen(page);
   await page.goBack();
@@ -106,6 +108,12 @@ test("forward reopens the panel, and a refresh shows the full page", async ({ pa
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Market Mayhem");
   await expect(page.locator("dialog")).toHaveCount(0);
+  expect(await scrollY(page)).toBe(0);
+
+  // The home page still gets its own place back.
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect.poll(() => scrollY(page)).toBe(before);
 });
 
 test("a Ctrl click opens the page in a new tab", async ({ page, context }) => {

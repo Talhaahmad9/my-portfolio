@@ -25,7 +25,11 @@ export interface WorkProject {
 /** Below this the columns stack. The `columns` variant in globals.css starts 1px above it. */
 const STACKED = "(max-width: 820px)";
 /** Shows the case study panel: the dialog for this address opens itself. */
-const openPanel = (href: string) => window.history.pushState(null, "", href);
+const openPanel = (href: string) => {
+  window.history.pushState(null, "", href);
+  // Only for this address: a refresh opens the full page, which must start at its top, not where the home page was.
+  window.history.scrollRestoration = "manual";
+};
 /** A plain click opens the panel. With a modifier key the browser opens the page. */
 const onCaseStudyClick = (event: MouseEvent<HTMLAnchorElement>) => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

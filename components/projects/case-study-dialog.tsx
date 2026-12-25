@@ -7,13 +7,18 @@ import { useEffect, useRef, type ReactNode } from "react";
 export default function CaseStudyDialog({ href, labelledBy, children }: { href: string; labelledBy: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const open = usePathname() === href;
+  /** Set when the address closed the panel. The close event comes late: by then, forward may have opened it again. */
+  const closedByAddress = useRef(false);
 
   useEffect(() => {
     const dialog = ref.current!;
     if (open && !dialog.open) {
       dialog.showModal();
       dialog.scrollTop = 0;
-    } else if (!open && dialog.open) dialog.close();
+    } else if (!open && dialog.open) {
+      closedByAddress.current = true;
+      dialog.close();
+    }
   }, [open]);
 
   return (
@@ -22,7 +27,8 @@ export default function CaseStudyDialog({ href, labelledBy, children }: { href: 
       aria-labelledby={labelledBy}
       // Esc, the button and the backdrop all end here. After the back button the address has already changed.
       onClose={() => {
-        if (window.location.pathname === href) window.history.back();
+        if (!closedByAddress.current && window.location.pathname === href) window.history.back();
+        closedByAddress.current = false;
       }}
       // Only the backdrop: the padded box below covers the whole panel.
       onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
