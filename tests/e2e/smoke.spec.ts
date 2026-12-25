@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** True when moving the mouse changes a patch of the page that is otherwise still. */
+/** True when moving the mouse changes a patch of the page. The hero is hidden first, so only the smoke can change it. */
 async function mouseMakesSmoke(page: Page): Promise<boolean> {
-  const patch = { x: 700, y: 640, width: 500, height: 110 };
+  await page.addStyleTag({ content: "#hero { visibility: hidden; }" });
+  const patch = { x: 120, y: 120, width: 260, height: 160 };
   const before = await page.screenshot({ clip: patch });
-  for (let i = 0; i < 30; i++) {
-    await page.mouse.move(700 + ((i * 90) % 500), 660 + (i % 3) * 30);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.move(130 + ((i * 70) % 240), 140 + (i % 3) * 40);
     await page.waitForTimeout(16);
   }
   return !before.equals(await page.screenshot({ clip: patch }));
@@ -16,7 +17,8 @@ const sharpness = (page: Page) =>
   page.locator("canvas#fluid").evaluate((c: HTMLCanvasElement) => Math.round((c.width / c.clientWidth) * 100) / 100);
 
 test.describe("a laptop that also has a touchscreen", () => {
-  test.use({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 });
+  // A small window: test machines draw the smoke without a graphics chip, and a full one can take 30 seconds.
+  test.use({ viewport: { width: 500, height: 400 }, deviceScaleFactor: 2 });
 
   test("gets the desktop settings and follows the mouse", async ({ page }) => {
     // It supports touch, but its main pointer is still a mouse.
