@@ -67,7 +67,7 @@ export async function getPublicAboutHighlights(): Promise<PublicAboutHighlights>
       ? (ProjectModel.find({ _id: { $in: projectIds } }).lean() as unknown as Promise<(IProject & { _id: Types.ObjectId })[]>)
       : Promise.resolve([]),
     skillIds.length > 0
-      ? (SkillModel.find({ _id: { $in: skillIds } }).lean() as unknown as Promise<(ISkill & { _id: Types.ObjectId })[]>)
+      ? (SkillModel.find({ _id: { $in: skillIds }, publicationStatus: "published" }).lean() as unknown as Promise<(ISkill & { _id: Types.ObjectId })[]>)
       : Promise.resolve([]),
     EducationModel.find({ publicationStatus: "published" })
       .sort({ displayOrder: 1, createdAt: 1 })

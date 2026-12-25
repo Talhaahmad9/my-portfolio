@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db/mongo";
 import { ProjectModel, IProject } from "@/lib/db/models/Project";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";
 import { Types } from "mongoose";
+import type { LoopKey } from "@/lib/cms/loop-keys";
 
 export interface PublicProject {
   id: string;
@@ -17,6 +18,7 @@ export interface PublicProject {
   imageUrl?: string;
   images: string[];
   imageFit?: "cover" | "contain";
+  loopKey?: LoopKey;
 
   liveUrl?: string;
   githubUrl?: string;
@@ -73,7 +75,7 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
   }
 
   const skillDocs = skillIdSet.size > 0
-    ? await SkillModel.find({ _id: { $in: Array.from(skillIdSet) } }).lean() as unknown as (ISkill & { _id: Types.ObjectId })[]
+    ? await SkillModel.find({ _id: { $in: Array.from(skillIdSet) }, publicationStatus: "published" }).lean() as unknown as (ISkill & { _id: Types.ObjectId })[]
     : [];
 
   const skillMap = new Map<string, string>();
@@ -92,7 +94,6 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
     }
 
     const imageUrl = doc.thumbnailUrl || undefined;
-    // Intentionally retaining doc.images fallback for project carousel backward compatibility if needed
     const images = doc.images && doc.images.length > 0
       ? doc.images
       : (doc.thumbnailUrl ? [doc.thumbnailUrl] : []);
@@ -115,6 +116,7 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
       imageUrl,
       images,
       imageFit: (doc.imageFit as "cover" | "contain") || "contain",
+      loopKey: doc.loopKey || undefined,
       liveUrl,
       githubUrl: doc.githubUrl || undefined,
       badge: doc.badge || undefined,
