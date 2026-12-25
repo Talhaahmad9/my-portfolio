@@ -44,9 +44,9 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Mo
 - `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers (`project-form.ts` holds the project form state)
 - `lib/cms/`: shared content types and lists, such as the project loop keys in `loop-keys.ts`
 - `lib/db/`: `mongo.ts` and `models/`
-- `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `validate.ts`, `sanitize.ts`
+- `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `reduced-motion.ts`, `validate.ts`, `sanitize.ts`
 - `proxy.ts`: the Next.js middleware file
-- `types/`, `utils/`
+- `types/`
 
 ## Layouts
 
@@ -134,7 +134,8 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons and section order are built.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and cursor smoke are built.
+- The hero drawing. Until then the still avatar sits in its space.
 - Animation with GSAP and plain CSS. Framer Motion is removed section by section, and Embla with the carousel.
 - Case studies in a side panel and at `/projects/[slug]`, from one component and one content source.
 - A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
