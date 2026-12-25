@@ -1,4 +1,5 @@
 import "server-only";
+import { EMAIL } from "@/lib/config";
 import { connectDB } from "@/lib/db/mongo";
 import { SiteSettingsModel, ISiteSettings } from "@/lib/db/models/SiteSettings";
 
@@ -76,7 +77,7 @@ export async function getCanonicalSiteSettings(): Promise<PublicSiteContent> {
       title: doc.hero?.title || "Full-Stack Developer",
       subtitle: doc.hero?.subtitle || "Full-Stack Developer building real products — from live SaaS to AI-powered systems.",
       ctaPrimaryText: doc.hero?.ctaPrimaryText || "Hire Me",
-      ctaPrimaryHref: doc.hero?.ctaPrimaryHref || "mailto:hi.talhaahmad@gmail.com",
+      ctaPrimaryHref: doc.hero?.ctaPrimaryHref || `mailto:${EMAIL}`,
       ctaSecondaryText: doc.hero?.ctaSecondaryText || "View my work",
       ctaSecondaryHref: doc.hero?.ctaSecondaryHref || "#projects",
       typewriterStrings: doc.hero?.typewriterStrings || [],
@@ -86,7 +87,7 @@ export async function getCanonicalSiteSettings(): Promise<PublicSiteContent> {
       corePillars: doc.about?.corePillars || [],
     },
     contact: {
-      email: doc.contact?.email || "hi.talhaahmad@gmail.com",
+      email: doc.contact?.email || EMAIL,
       availabilityStatus: doc.contact?.availabilityStatus || undefined,
       preferredMethod: doc.contact?.preferredMethod || undefined,
     },
