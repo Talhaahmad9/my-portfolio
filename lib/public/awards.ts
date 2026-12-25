@@ -9,7 +9,11 @@ export interface PublicAward {
   title: string;
   eventLabel: string;
   placement: string;
+  /** The stored placement, without the "Winner" default. */
+  storedPlacement?: string;
   score?: string;
+  scoreValue?: number;
+  scoreMax?: number;
   description?: string;
   date: Date | string;
 }
@@ -63,7 +67,10 @@ export async function getPublishedAwardsForPublic(): Promise<PublicAward[]> {
       title: award.title,
       eventLabel,
       placement: award.placement || "Winner",
+      storedPlacement: award.placement || undefined,
       score: award.score || undefined,
+      scoreValue: award.scoreValue ?? undefined,
+      scoreMax: award.scoreMax ?? undefined,
       description: award.summary || award.description || undefined,
       date: award.date,
     };

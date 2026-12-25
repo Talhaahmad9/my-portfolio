@@ -246,6 +246,9 @@ Focus ring: 3px solid orange, 4px outside the part.
 - **Timeline:** months across the top, one lane per role or event, an orange playhead, and a plain list of what was happening that month. It works by drag, touch and arrow keys. When more than one year has entries, a small row of year buttons switches between them.
 - **Tools and projects:** tool names as large text beside a list of projects. Picking one lights the other in orange and dims the rest to 50%, and a sentence names the link.
 - **Recognition:** a huge orange score, the event and one short story, beside one dot for every point.
+  - The heading counts first places in words ("Two first places") only when every award shown has a stored placement of 1st place. Otherwise it is "Recognition" and each story starts with the award's placement. No awards, no section.
+  - Both score numbers: the huge score, its total and the dots. Only the older score text: that text, large, with no dots or counting. Neither: title and story.
+  - Dots: up to 100 points, 10 columns on the left. More: centred in the 8 to 5 shape (40 columns for 1,000). Over 1,000 points: 1,000 dots, lit in proportion. Touch does not move them.
 - **Courses:** one line.
 - **Contact:** a sentence with three choices underlined in orange. A button opens it as an email. Under it: copy the address, GitHub, LinkedIn.
 - **Cursor smoke:** the existing effect, unchanged.

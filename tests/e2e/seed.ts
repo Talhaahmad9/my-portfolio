@@ -180,7 +180,22 @@ export async function seed(uri: string, marker: string): Promise<void> {
       issuer: "FAST-NUCES Karachi",
       placement: "1st place",
       score: "836 of 1,000",
+      scoreValue: 836,
+      scoreMax: 1000,
       date: new Date("2026-04-01"),
+      publicationStatus: published,
+    });
+
+    // Older, so the one above stays first in the admin list.
+    await AwardModel.create({
+      _id: id(24),
+      title: "Hackfest x Datathon",
+      issuer: "IBA Karachi",
+      placement: "1st place",
+      scoreValue: 88,
+      scoreMax: 100,
+      summary: "The GenAI module.",
+      date: new Date("2026-02-01"),
       publicationStatus: published,
     });
 
