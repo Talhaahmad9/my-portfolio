@@ -123,13 +123,13 @@ test("axe passes for the header", async ({ page }) => {
 test("no visible text is cut off at the right edge at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page, "/");
-  // body hides overflow, so scrollWidth cannot show this. Carousels scroll on purpose.
+  // body hides overflow, so scrollWidth cannot show this. Carousels scroll on purpose, and timeline labels end with "…".
   const cut = await page.evaluate(() => {
     const found: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement!;
-      if (!node.textContent!.trim() || parent.closest("[data-carousel], script, style, .sr-only")) continue;
+      if (!node.textContent!.trim() || parent.closest("[data-carousel], [data-lane], script, style, .sr-only")) continue;
       if (!parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
@@ -157,7 +157,7 @@ test.describe("with scripts off", () => {
       ["#hero", "Resume"],
       ["#hero", "I build web apps from the first screen"],
       ["#work", "Market Mayhem"],
-      ["#experience", "Director, Modules and Operations"],
+      ["#experience [data-timeline-list]", "Director, Modules and Operations"],
       ["#about", "I am studying BS Computer Science at IoBM."],
       ["#about [role=tabpanel]", "Guilty By Data"],
       ["#recognition", "Guilty By Data, DevDay 2026"],
