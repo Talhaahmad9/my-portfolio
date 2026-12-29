@@ -170,6 +170,9 @@ test("the smoke stops in a hidden tab and starts again", async ({ page }) => {
   });
   await page.goto("/", { waitUntil: "networkidle" });
   const draws = () => page.evaluate(() => Number(document.documentElement.dataset.draws ?? 0));
+  // Asleep until the pointer moves.
+  await page.mouse.move(100, 100);
+  await page.mouse.move(200, 180);
   await expect.poll(draws).toBeGreaterThan(0);
 
   await setHidden(page, true);

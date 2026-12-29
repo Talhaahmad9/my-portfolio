@@ -13,7 +13,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
           <button
             type="button"
             onClick={() => retry()}
-            className="inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-button border-[1.5px] border-orange bg-orange px-[22px] py-[13px] text-body font-bold text-on-orange transition-colors hover:border-orange-hover hover:bg-orange-hover"
+            className="inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-button border-[1.5px] border-orange bg-orange px-[22px] py-[13px] text-body font-bold! text-on-orange transition-colors hover:border-orange-hover hover:bg-orange-hover"
           >
             Try again
           </button>
