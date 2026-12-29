@@ -155,6 +155,6 @@ test.describe("with scripts off", () => {
     await expect(send(page)).toHaveAttribute("href", `mailto:${EMAIL}`);
     await expect(contact(page).getByRole("link", { name: EMAIL })).toBeVisible();
     await expect(contact(page).getByRole("button")).toBeHidden();
-    await expect(page.locator("#certifications")).toContainText("One course on Udemy: React.");
+    await expect(page.locator("#certifications")).toContainText("Two on Udemy: React and Web Bootcamp.");
   });
 });

@@ -51,10 +51,11 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (her
 ## Layouts
 
 - The root layout holds only the page shell, metadata, JSON-LD and analytics.
-- `app/(public)/layout.tsx` loads the public fonts and adds the skip link and header. Anything for public pages only, such as the bot, goes here or below, never in the root layout.
+- `app/(public)/layout.tsx` loads the public fonts and adds the skip link and header. Anything for public pages only goes here or below, never in the root layout.
 - `app/admin/layout.tsx` loads the admin fonts.
 - Each layout sets the font family on the element that carries its font variables.
-- The 404 page sits outside both.
+- The 404 page is `components/shared/not-found.tsx`. `app/(public)/not-found.tsx` draws it for `notFound()`; `app/not-found.tsx` draws it for unknown addresses and wraps it in the public layout itself.
+- With scripts off, a missing project or certificate is a blank page with a 404 status: Next draws `notFound()` from a page on the client. Unknown addresses are drawn on the server.
 
 ## Server and client
 
@@ -134,10 +135,10 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies, timeline, About with tools and projects, Recognition, Courses and Contact are built.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies, timeline, About with tools and projects, Recognition, Courses and Contact, and the resume, certificate and 404 pages are built.
 - Animation with GSAP and plain CSS.
-- A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
-- More browser tests. One will use every section, open each case study and ask the bot a question.
+- A bot with set questions and labelled ready-made answers, with no typing box. It is not in the first launch, and nothing on the site mentions or links to it. A real chatbot comes later.
+- More browser tests. One will use every section, and open each case study.
 
 ## Quality checks for every section
 
