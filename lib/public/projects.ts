@@ -29,6 +29,7 @@ export interface PublicProject {
 
   featured: boolean;
   displayOrder: number;
+  updatedAt?: Date;
 }
 
 /**
@@ -99,6 +100,7 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
       badge: doc.badge || undefined,
       featured,
       displayOrder,
+      updatedAt: doc.updatedAt,
     };
   });
 

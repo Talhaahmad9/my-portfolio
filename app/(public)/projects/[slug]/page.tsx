@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { toJsonLd } from "@/lib/json-ld";
+import { PERSON, toJsonLd } from "@/lib/json-ld";
 import { notFound, redirect } from "next/navigation";
 import CaseStudy from "@/components/projects/case-study";
 import BackLink from "@/components/shared/back-link";
@@ -67,7 +67,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
     "description": project.shortDescription,
     "url": `https://talhaahmad.me/projects/${project.slug}`,
     "author": {
-      "@type": "Person",
+      ...PERSON,
       "name": "Talha Ahmad"
     }
   };

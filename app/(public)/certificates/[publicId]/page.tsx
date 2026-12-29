@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/shared/back-link";
 import ButtonLink from "@/components/shared/button-link";
 import { notFoundMetadata } from "@/components/shared/not-found";
+import { SITE_URL } from "@/lib/json-ld";
 import { isPdf, isWebAddress } from "@/lib/public/certificate-links";
 import { getPublishedCertificateByPublicId } from "@/lib/public/certifications";
 import { socialImage } from "@/lib/public/share-image";
@@ -33,14 +34,20 @@ export async function generateMetadata({ params }: CertificatePageProps): Promis
     ? socialImage((await getCanonicalSiteSeo()).ogImageUrl, title)
     : { url: certificate.mediaUrl, alt: certificate.name };
 
+  const url = `${SITE_URL}/certificates/${publicId}`;
+
   return {
     title,
     description,
+    alternates: {
+      canonical: url,
+    },
     robots: {
       index: false,
       follow: false,
     },
     openGraph: {
+      url,
       title,
       description,
       images: [image],

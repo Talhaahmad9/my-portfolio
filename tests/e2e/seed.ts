@@ -10,7 +10,7 @@ import { RoleModel } from "@/lib/db/models/Role";
 import { SiteSettingsModel } from "@/lib/db/models/SiteSettings";
 import { SkillModel } from "@/lib/db/models/Skill";
 import { UserModel } from "@/lib/db/models/User";
-import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./env";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, CASE_STUDY_UPDATED_AT } from "./env";
 import { assertSafeMongoUri, TEST_DB_HOST, TEST_DB_NAME } from "./safety";
 
 // Fixed IDs, so pages built from one seed match the database of the next.
@@ -126,6 +126,8 @@ export async function seed(uri: string, marker: string): Promise<void> {
       },
       { _id: id(12), title: "E2E Case Study", slug: "e2e-case-study", images: ["/logo.png"], publicationStatus: "draft" },
     ]);
+
+    await ProjectModel.updateOne({ _id: id(5) }, { updatedAt: new Date(CASE_STUDY_UPDATED_AT) }, { timestamps: false });
 
     await RoleModel.create({
       _id: id(7),
