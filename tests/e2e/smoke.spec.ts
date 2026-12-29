@@ -78,9 +78,47 @@ test("resizing the window 20 times holds no more textures or framebuffers", asyn
 
   for (let i = 1; i <= 20; i++) {
     await page.setViewportSize({ width: 900 + i * 20, height: 600 + (i % 2) * 150 });
+    // Asleep, the smoke does not resize.
+    await page.mouse.move(100 + i * 5, 100);
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   }
   const after = await held();
   console.log(`smoke holds ${JSON.stringify(before)} before and ${JSON.stringify(after)} after 20 resizes`);
   expect(after).toEqual(before);
+});
+
+test.describe("the smoke asleep", () => {
+  test.use({ viewport: { width: 300, height: 300 } });
+
+  test("draws nothing before the first movement, and stops once it has faded", async ({ page }) => {
+    // Fading takes about 480 frames, which a test machine draws slowly.
+    test.setTimeout(180_000);
+    await page.addInitScript(() => {
+      const counted = { draws: 0 };
+      Object.assign(window, { counted });
+      const proto = WebGL2RenderingContext.prototype;
+      const { drawElements } = proto;
+      proto.drawElements = function (...args) {
+        counted.draws++;
+        drawElements.apply(this, args);
+      };
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const draws = () => page.evaluate(() => (window as unknown as { counted: { draws: number } }).counted.draws);
+    const drawnInASecond = async () => {
+      const before = await draws();
+      await page.waitForTimeout(1000);
+      return (await draws()) - before;
+    };
+
+    await expect(page.locator("canvas#fluid")).toBeAttached();
+    expect(await drawnInASecond()).toBe(0);
+    expect(await draws()).toBe(0);
+
+    await page.mouse.move(100, 100);
+    await page.mouse.move(200, 180);
+    await expect.poll(draws).toBeGreaterThan(0);
+
+    await expect.poll(drawnInASecond, { timeout: 150_000 }).toBe(0);
+  });
 });

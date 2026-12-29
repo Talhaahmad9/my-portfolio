@@ -4,6 +4,9 @@ import { createPointer } from "./pointer";
 import { smokeSettings, toCanvasPixels } from "./settings";
 import { createSimulation } from "./simulation";
 
+/** Seconds of simulated time after the last movement. By then the smoke has faded to nothing. */
+const SLEEP_AFTER = 8;
+
 export function startSmoke(host: HTMLElement): () => void {
   // The main pointer decides: a laptop with a touchscreen is still a laptop.
   const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -24,7 +27,9 @@ export function startSmoke(host: HTMLElement): () => void {
   const pointer = createPointer(canvas, config, isTouch);
 
   let frame = 0;
-  let lastTime = Date.now();
+  let lastTime = 0;
+  /** Simulated seconds since the last movement. At SLEEP_AFTER nothing is drawn until the next one. */
+  let still = SLEEP_AFTER;
 
   /** Matches the canvas to its size on screen. True when that changed. */
   function fitCanvas(): boolean {
@@ -45,20 +50,27 @@ export function startSmoke(host: HTMLElement): () => void {
     if (splat) simulation.splat(splat);
     simulation.step(dt);
     simulation.render();
+    still = splat ? 0 : still + dt;
+    frame = still < SLEEP_AFTER ? requestAnimationFrame(update) : 0;
+  }
+
+  function wake(): void {
+    still = 0;
+    if (frame || document.hidden) return;
+    lastTime = Date.now();
     frame = requestAnimationFrame(update);
   }
 
   const onVisibilityChange = () => {
     cancelAnimationFrame(frame);
-    if (document.hidden) return;
-    lastTime = Date.now();
-    frame = requestAnimationFrame(update);
+    frame = 0;
+    if (still < SLEEP_AFTER) wake();
   };
 
+  fitCanvas();
   simulation.resize();
-  const stopListening = pointer.listen();
+  const stopListening = pointer.listen(wake);
   document.addEventListener("visibilitychange", onVisibilityChange);
-  update();
 
   return () => {
     cancelAnimationFrame(frame);

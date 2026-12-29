@@ -6,6 +6,8 @@ import ButtonLink from "@/components/shared/button-link";
 import { notFoundMetadata } from "@/components/shared/not-found";
 import { isPdf, isWebAddress } from "@/lib/public/certificate-links";
 import { getPublishedCertificateByPublicId } from "@/lib/public/certifications";
+import { socialImage } from "@/lib/public/share-image";
+import { getCanonicalSiteSeo } from "@/lib/public/site-settings";
 
 interface CertificatePageProps {
   params: Promise<{
@@ -26,6 +28,11 @@ export async function generateMetadata({ params }: CertificatePageProps): Promis
   const title = `${certificate.name} | Certificate`;
   const description = `${certificate.name} issued by ${certificate.issuer}`;
 
+  // A PDF is no picture, so it gets the site's image.
+  const image = isPdf(certificate.mediaUrl)
+    ? socialImage((await getCanonicalSiteSeo()).ogImageUrl, title)
+    : { url: certificate.mediaUrl, alt: certificate.name };
+
   return {
     title,
     description,
@@ -36,7 +43,13 @@ export async function generateMetadata({ params }: CertificatePageProps): Promis
     openGraph: {
       title,
       description,
-      images: isPdf(certificate.mediaUrl) ? undefined : [{ url: certificate.mediaUrl, alt: certificate.name }],
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }

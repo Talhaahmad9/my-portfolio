@@ -40,7 +40,7 @@ In short: this is a full-stack portfolio platform designed to be maintainable, s
 This project is built heavily around the **Canonical Data Model** approach:
 
 1. Every `app/**/page.tsx` remains a Server Component fetching strictly from a canonical domain.
-2. Interactivity and animation live in small client islands (e.g. `SplashCursor`, `HeroTypewriter`).
+2. Interactivity and animation live in small client parts. On public pages these are the cursor smoke (`SplashCursor`), the hero (`HeroName`, `HeroTypewriter`, `DrawingPlayer`, `KarachiClock`), Work (`WorkList`, `CaseStudyDialog`), `Timeline`, `ToolsAndProjects`, `ScoreDots`, Contact (`MailSentence`, `CopyAddress`) and the error pages.
 3. Server Actions handle all data mutations and trigger precise `revalidatePath` updates.
 4. Relational data (e.g., Projects linking to Skills, Awards linking to Events) is deeply modeled in MongoDB using ObjectIds.
 
@@ -50,19 +50,24 @@ This project is built heavily around the **Canonical Data Model** approach:
 portfolio/
 ├── actions/             # Server actions for mutations
 ├── app/                 # Next.js App Router
+│   ├── (public)/        # Home, /cv, case studies, certificates and their layout
 │   ├── admin/           # Secured CMS Dashboard
-│   ├── layout.tsx       # Root layout & providers
-│   ├── page.tsx         # Public Homepage
+│   ├── api/             # Sign-in and resume download
+│   ├── global-error.tsx # Error page when the root layout fails
+│   └── layout.tsx       # Root layout and default metadata
 ├── components/          # Reusable UI elements
 │   ├── admin/           # Admin-specific forms and data tables
 │   ├── ...              # Public components by feature area
 ├── lib/                 # Core logic
 │   ├── admin/           # Admin queries and authorization
+│   ├── cms/             # Shared content types and lists
 │   ├── db/              # Mongoose models (Canonical Architecture)
 │   ├── public/          # Public-facing data adapters (read-only)
 │   ├── typography.ts    # Design system typography tokens
 │   └── r2.ts            # Cloudflare R2 bucket interactions
-└── public/              # Static assets
+├── public/              # Static assets
+├── tests/               # Unit tests (unit/) and browser tests (e2e/)
+└── types/               # Type declarations
 ```
 
 ---
@@ -152,6 +157,8 @@ npm run dev
 
 Open http://localhost:3000
 
+The first browser tests need a one-time `npx playwright install chromium`.
+
 ### Seed Admin User
 
 ```bash
@@ -170,6 +177,10 @@ The seed script is kept private and is not in the repository.
 | `npm run build` | Build production app |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Type check |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Test build and browser tests (Playwright). Replaces `.next`, so run `npm run build` again before `npm run start` |
+| `npm run build:test` then `npm run test:e2e:run` | The same in two steps, as CI does it |
 | `npm run seed` | Seed default admin user (the script is private and not in the repository) |
 
 ---

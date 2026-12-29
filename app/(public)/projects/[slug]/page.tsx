@@ -5,6 +5,7 @@ import CaseStudy from "@/components/projects/case-study";
 import BackLink from "@/components/shared/back-link";
 import { notFoundMetadata } from "@/components/shared/not-found";
 import { getPublicCaseStudyBySlug } from "@/lib/public/project-case-study";
+import { socialImage } from "@/lib/public/share-image";
 
 interface PageProps {
   params: Promise<{
@@ -20,6 +21,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const siteOrigin = "https://talhaahmad.me";
   const canonicalUrl = `${siteOrigin}/projects/${caseStudy.slug}`;
+
+  const image = socialImage(caseStudy.seo.ogImageUrl, caseStudy.title);
 
   return {
     title: caseStudy.seo.metaTitle,
@@ -39,20 +42,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: caseStudy.seo.metaTitle,
       description: caseStudy.seo.metaDescription,
       siteName: "Talha Ahmad Portfolio",
-      images: caseStudy.seo.ogImageUrl
-        ? [
-            {
-              url: caseStudy.seo.ogImageUrl,
-              alt: caseStudy.title,
-            },
-          ]
-        : undefined,
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: caseStudy.seo.metaTitle,
       description: caseStudy.seo.metaDescription,
-      images: caseStudy.seo.ogImageUrl ? [caseStudy.seo.ogImageUrl] : undefined,
+      images: [image],
     },
   };
 }
