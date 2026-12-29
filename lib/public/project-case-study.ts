@@ -16,7 +16,7 @@ export interface PublicCaseStudyViewModel {
     metaDescription: string;
     keywords: string[];
     noIndex: boolean;
-    ogImageUrl?: string;
+    ogImageUrl: string;
   };
 }
 
@@ -47,7 +47,7 @@ export async function getPublicCaseStudyBySlug(slug: string): Promise<PublicCase
       metaDescription: doc.seo?.metaDescription || shortDescription,
       keywords: doc.seo?.keywords || [],
       noIndex: siteSeo.noIndex,
-      ogImageUrl: doc.bannerUrl || doc.thumbnailUrl || doc.images?.[0] || undefined,
+      ogImageUrl: doc.bannerUrl || doc.thumbnailUrl || doc.images?.[0] || siteSeo.ogImageUrl,
     },
   };
 }

@@ -36,13 +36,13 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (her
 
 - `app/(public)/`: public pages (`/`, `/projects/[slug]`, `/certificates/[publicId]`, `/cv`) and their layout
 - `app/admin/`: the admin panel (`/admin`, `/admin/dashboard/*`) and its layout
-- `app/`: the root layout, `globals.css`, `sitemap.ts`, `robots.ts`
+- `app/`: the root layout, `globals.css`, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `global-error.tsx`
 - `app/api/`: only `auth/[...nextauth]` and `resume/download`
 - `actions/`: Server Actions, one file per content type
 - `components/`: public parts by section, `navigation/` (the header), `admin/`, `shared/` (button link, section and section heading), `effects/` (the cursor smoke)
-- `lib/public/`: reads for public pages, and section rules that need no database (the Courses sentence, the contact choices and email link)
+- `lib/public/`: reads for public pages, and section rules that need no database (the Courses sentence, the contact choices and email link), and `share-image.ts`
 - `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers (`project-form.ts` holds the project form state)
-- `lib/cms/`: shared content types and lists, such as the project loop keys in `loop-keys.ts`
+- `lib/cms/`: shared content types and lists, such as the project loop keys in `loop-keys.ts`. `migrations/` is read only by the private scripts: do not remove it
 - `lib/db/`: `mongo.ts` and `models/`
 - `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `reduced-motion.ts`, `validate.ts`, `sanitize.ts`
 - `proxy.ts`: the Next.js middleware file
@@ -50,12 +50,14 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (her
 
 ## Layouts
 
-- The root layout holds only the page shell, metadata, JSON-LD and analytics.
+- The root layout holds only the page shell, metadata and analytics. The home page and `/cv` write their own JSON-LD, as do case studies.
 - `app/(public)/layout.tsx` loads the public fonts and adds the skip link and header. Anything for public pages only goes here or below, never in the root layout.
 - `app/admin/layout.tsx` loads the admin fonts.
 - Each layout sets the font family on the element that carries its font variables.
 - The 404 page is `components/shared/not-found.tsx`. `app/(public)/not-found.tsx` draws it for `notFound()`; `app/not-found.tsx` draws it for unknown addresses and wraps it in the public layout itself.
 - With scripts off, a missing project or certificate is a blank page with a 404 status: Next draws `notFound()` from a page on the client. Unknown addresses are drawn on the server.
+- `app/(public)/error.tsx` is the error page. `app/global-error.tsx` covers a failing layout, with inline styles only. Neither shows technical details.
+- `public/share-image.png` is the default social image (`lib/public/share-image.ts`). A page's own picture or the admin's SEO image wins. A page that sets `openGraph` replaces the root's, so it must set its images, and `twitter` too.
 
 ## Server and client
 

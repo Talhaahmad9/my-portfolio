@@ -8,6 +8,7 @@ import { toJsonLd } from "@/lib/json-ld";
 import { getCvData } from "@/lib/public/cv";
 import { projectLink } from "@/lib/public/project-link";
 import { scoreCase } from "@/lib/public/recognition";
+import { socialImage } from "@/lib/public/share-image";
 import { dropAsterisks } from "@/lib/public/tool-links";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,17 +16,20 @@ export async function generateMetadata(): Promise<Metadata> {
   let description =
     "The resume of Talha Ahmad.";
   let noIndex = false;
+  let ogImageUrl: string | undefined;
 
   try {
     const data = await getCvData();
     title = `Resume | ${data.siteContent.identity.fullName}`;
     description = data.siteContent.hero.subtitle;
     noIndex = data.seo.noIndex;
+    ogImageUrl = data.seo.ogImageUrl;
   } catch (error) {
     console.error("Failed to load resume metadata:", error);
   }
 
   const siteOrigin = "https://talhaahmad.me";
+  const image = socialImage(ogImageUrl, title);
 
   return {
     title,
@@ -44,11 +48,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       siteName: "Talha Ahmad Portfolio",
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [image],
     },
   };
 }
@@ -56,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const LINK = "inline-block min-h-11 py-[9px] text-orange underline underline-offset-4 hover:text-text";
 const NAME = "font-[650] text-text";
 // A row is never split across printed pages.
-const ROW = "break-inside-avoid border-t border-hairline py-4 first:border-t-0";
+const ROW = "break-inside-avoid border-t border-hairline py-4 first-of-type:border-t-0";
 const DATED = `${ROW} grid grid-cols-[170px_minmax(0,1fr)] gap-x-6 max-[521px]:grid-cols-1`;
 
 function Part({ title, children }: { title: string; children: ReactNode }) {

@@ -37,14 +37,34 @@ for (const path of ["/", "/cv"]) {
   });
 }
 
-// Report only: the old sections are being replaced, so findings do not fail the run.
-test("axe report for /", async ({ page }) => {
+test("axe passes for /", async ({ page }) => {
   await open(page, "/");
   const { violations } = await new AxeBuilder({ page }).analyze();
-  console.log(`axe found ${violations.length} rule violations on /`);
-  for (const violation of violations) {
-    console.log(`  [${violation.impact}] ${violation.id}: ${violation.help} (${violation.nodes.length})`);
-    for (const node of violation.nodes.slice(0, 3)) console.log(`      ${node.target.join(" ")}`);
+  expect(violations).toEqual([]);
+});
+
+// Pages with no image of their own: no case study picture, and a certificate that is a PDF.
+for (const path of ["/", "/cv", "/projects/market-mayhem", "/certificates/e2e-pdf", "/no-such-page"]) {
+  test(`${path} has the share image`, async ({ page, request }) => {
+    await page.goto(path);
+    const content = (name: string) => page.locator(`meta[property="${name}"], meta[name="${name}"]`).first().getAttribute("content");
+    const image = "https://talhaahmad.me/share-image.png";
+    expect(await content("og:image")).toBe(image);
+    expect(await content("twitter:image")).toBe(image);
+    expect(await content("og:image:width")).toBe("1200");
+    expect(await content("og:image:height")).toBe("630");
+    expect(await content("og:image:alt")).toBe("Talha Ahmad. I build web apps and AI-powered tools.");
+    // The address names the live site, so fetch the same path from the test server.
+    const response = await request.get(new URL(image).pathname);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  });
+}
+
+test("a certificate's own picture wins over the share image", async ({ page }) => {
+  await page.goto("/certificates/e2e-react");
+  for (const meta of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    await expect(page.locator(meta)).toHaveAttribute("content", "https://talhaahmad.me/logo.png");
   }
 });
 

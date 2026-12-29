@@ -21,8 +21,8 @@ export function smokeColor(speed: number, intensity: number): Color {
 }
 
 export interface Pointer {
-  /** Starts listening. Returns the cleanup. */
-  listen(): () => void;
+  /** Starts listening, and calls `onMove` for each movement. Returns the cleanup. */
+  listen(onMove: () => void): () => void;
   /** The movement since the last call, or null if there was none. */
   take(): Splat | null;
 }
@@ -47,14 +47,18 @@ export function createPointer(canvas: HTMLCanvasElement, config: SmokeSettings, 
     pending = Math.abs(dx) > 0 || Math.abs(dy) > 0 ? { x, y, dx, dy, color } : null;
   }
 
-  const onMouse = (event: MouseEvent) => move(event.clientX, event.clientY, Infinity);
-  const onTouch = (event: TouchEvent) => {
-    const touch = event.touches[0];
-    if (touch) move(touch.clientX, touch.clientY, 0.08);
-  };
-
   return {
-    listen() {
+    listen(onMove) {
+      const onMouse = (event: MouseEvent) => {
+        move(event.clientX, event.clientY, Infinity);
+        onMove();
+      };
+      const onTouch = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        if (!touch) return;
+        move(touch.clientX, touch.clientY, 0.08);
+        onMove();
+      };
       window.addEventListener("touchmove", onTouch, { passive: true });
       // Not on phones: they send made-up mouse events after a tap.
       if (!isTouch) window.addEventListener("mousemove", onMouse);
