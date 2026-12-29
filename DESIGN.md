@@ -120,6 +120,14 @@ This is the approved redesign. It is not what the current site looks like. The s
 3. **The chat labels its answers.** The preview calls itself an AI and says its answers come from notes. Say plainly that the answers are written in advance.
 4. **Dots and reduced motion.** In the preview the score dots still move away from the cursor. With reduced motion they stay put.
 5. **Dimmed tools and projects.** The preview dims the unselected ones to 34% opacity. Build 50%, so they meet AA.
+6. **Header opacity.** The preview's header is about 65% opaque. Build 80%, keeping the blur, so links stay readable when a white screenshot passes under it.
+7. **Clock and links row.** The preview uses the soft text colour. Build `text`, which is far easier to read over the smoke.
+8. **Shadow over the smoke.** The greeting, role, sentence and clock and links row have a soft shadow in the page colour (`text-shadow-over-smoke`), so they stay readable over bright smoke. The name and buttons do not.
+9. **The blink.** The preview holds the eyes shut for 2.7s between blinks. Build a quick blink (0.07s to close, 0.07s to open), then 2.7s with the eyes open, starting with the wait.
+10. **The rocket's flight.** The preview's rocket rises 1500 units in 1.25s and, on phones, stops over the buttons. Build 5000 units in 1.867s: the same launch, and it leaves the screen.
+11. **No pause control.** The hero's looping motion has no pause control, so it does not meet WCAG 2.2.2. This is a design choice. Reduced motion still stops it.
+12. **Opening a case study by touch.** In the preview one tap on a project name can open its panel on a wide screen. Build two taps: the first picks, the second opens. A mouse click or Enter opens at once, and on narrow screens a name never opens the panel.
+13. **Timeline labels.** The preview's labels are placed by hand. Build labels that never leave their lane: one that would run past the right edge moves left until it fits, and one longer than the lane ends with "…".
 
 ## Overview
 
@@ -194,7 +202,7 @@ Not measured: text over the moving smoke and under the see-through header. Check
 
 - **Display** (`display`): the name in the hero, on one line.
 - **Headline** (`headline`): section headings, balanced wrapping.
-- **Statement** (`statement`): the About paragraph. The contact sentence is the same voice, `clamp(27px, 3.7vw, 58px)` at line height 1.42.
+- **Statement** (`statement`): the About paragraph. In the bio, text between two asterisks, *like this*, is orange and the asterisks are dropped, also anywhere else the bio is shown or sent out. The contact sentence is the same voice, `clamp(27px, 3.7vw, 58px)` at line height 1.42.
 - **Title** (`title`): project names. Tool names are weight 600, `clamp(25px, 2.7vw, 42px)`.
 - **Lead** (`lead`), **Body** (`body`).
 - **Hand** (`hand`): "Hi, my name is" (`clamp(27px, 2.5vw, 38px)`), short hints, labels in drawings and the bot's bubble.
@@ -235,13 +243,22 @@ Focus ring: 3px solid orange, 4px outside the part.
 - **Hero:** greeting, name, typewriter role (Full-Stack, Next.js, Frontend, Backend Developer), one line of what Talha does, two buttons, then Karachi time with GitHub and LinkedIn. To the side, the avatar at the laptop with no border and the smoke behind. No visible hands, no wave.
 - **Work list:** large project names between hairlines, muted until hovered or picked. The picked one gets an orange bar and shifts right. Beside it: a 4:3 framed loop, one sentence, the tools and one link. A project without its own loop uses a picture uploaded in the admin panel.
 - **Case study:** a panel from the right, up to 800px, with a sticky close button. Title, lead sentence, a row of steps topped by orange rules, short sections, then a facts list. The same component renders `/projects/[slug]`.
-- **Timeline:** months across the top, one lane per role or event, an orange playhead, and a plain list of what was happening that month. It works by drag, touch and arrow keys.
+- **Timeline:** months across the top, one lane per role or event, an orange playhead, and a plain list of what was happening that month. It works by drag, touch and arrow keys. When more than one year has entries, a small row of year buttons switches between them.
 - **Tools and projects:** tool names as large text beside a list of projects. Picking one lights the other in orange and dims the rest to 50%, and a sentence names the link.
 - **Recognition:** a huge orange score, the event and one short story, beside one dot for every point.
-- **Courses:** one line.
-- **Contact:** a sentence with three choices underlined in orange. A button opens it as an email. Under it: copy the address, GitHub, LinkedIn.
-- **Cursor smoke:** the existing effect, unchanged.
-- **Bot:** bottom right, 128px wide (92px on phones). Its speech bubble says short lines such as "Ask me about Talha". The chat has a header, the messages, and set questions as outlined chips. Each answer is labelled as written in advance and can show the note it came from.
+  - The heading counts first places in words ("Two first places") only when every award shown has a stored placement of 1st place. Otherwise it is "Recognition" and each story starts with the award's placement. No awards, no section.
+  - Both score numbers: the huge score, its total and the dots. Only the older score text: that text, large, with no dots or counting. Neither: title and story.
+  - Dots: up to 100 points, 10 columns on the left. More: centred in the 8 to 5 shape (40 columns for 1,000). Over 1,000 points: 1,000 dots, lit in proportion. Touch does not move them.
+- **Courses:** a heading in the smaller heading style and one sentence from the published certificates, in their admin order: "Four on Udemy: React, CSS, …". The number is a word up to ten. Mixed issuers: "Five courses: React (Udemy), … and …". Each name is its short name (or the name up to the first " – ", " - " or " (") and links to its certificate page, underlined in orange. No certificates, no section. The anchor is `#certifications`.
+- **Contact:** the last part of the page, with a hairline on top and a darker background. "Tell me what you need", then a sentence with three choices underlined in orange; the options are in `lib/public/contact.ts`. "Open this as an email" is a plain mailto link that matches the choices; before scripts load it holds the address only. Under it: "Copy" with the address, the social links from the site settings (GitHub and LinkedIn if there are none) and a small "Resume" link beside GitHub. Copying shows "Copied" for 1.8s; if the browser refuses, the address is shown to select. With scripts off the address is a mailto link. No copyright line.
+- **Cursor smoke:** the existing look. It draws nothing until the pointer moves, and stops once the smoke has faded, 8 seconds after the last movement.
+- **Resume, certificate and 404 pages:** the case study page's look. Sections divided by hairlines, no cards, badges, icons or uppercase labels, no smoke and no animation. Text is 16px or larger, links and buttons 44px high.
+  - **Resume (`/cv`):** 1000px at most. "← Back to home", the name, headline, location, email, social links and one solid "Download the PDF" (only with a resume file). Then Summary (the bio, or the hero subtitle if there is none), Experience, Projects, Recognition, Education, Skills and Courses; an empty section is left out. Experience and Education are rows with dates on the left, on top on narrow screens. Each project has one link and never one to a live site. It prints black on white, without header, buttons or back link.
+  - **Certificate:** "← Back to Courses", the name, the issuer and date, the description, then the picture whole in the drawing frame, with "Open the full image" and, for a web address, "Check it with <issuer>". A PDF has a solid "Open the certificate (PDF)" and no picture. Kept out of search.
+  - **404:** "This page doesn't exist", one line, then "Go to the home page" (solid) and "See my work" (outline), under the header.
+  - **Error:** "Something went wrong", "Try again in a moment, or email me at" the address, then "Try again" (solid) and "Go to the home page" (outline). If the layout itself fails, the same words on a plain dark page with no site fonts or styles.
+- **Share image:** `public/share-image.png`, 1200×630, for every public page with no picture of its own, unless the admin sets one under SEO.
+- **Bot:** not in the first launch. When built: bottom right, 128px wide (92px on phones). Its speech bubble says short lines such as "Ask me about Talha". The chat has a header, the messages, and set questions as outlined chips. Each answer is labelled as written in advance and can show the note it came from.
 
 ## Motion
 
@@ -249,7 +266,7 @@ GSAP for the drawings, plain CSS for the rest. Loops pause when off screen.
 
 | Part | Timing |
 | --- | --- |
-| Hero story | About 15s, repeating. Line 0.8s, sketch 0.9s, app wipe 0.8s, pops 0.45s with a small overshoot, rocket 1.25s ease in |
+| Hero story | About 15s, repeating. Line 0.8s, sketch 0.9s, app wipe 0.8s, pops 0.45s with a small overshoot, rocket 1.867s ease in |
 | Avatar | Gentle typing bob (0.14 to 0.55s), blink about every 3s, laughs at the launch and when clicked |
 | Name | Letters near the cursor thin from 800 to 420, lift slightly and turn orange, easing toward the target |
 | Typewriter | 60ms to type, 35ms to delete, 2s hold, 0.4s pause |

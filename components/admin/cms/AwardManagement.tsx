@@ -42,6 +42,8 @@ export function AwardManagement({
   const [issuer, setIssuer] = useState("");
   const [placement, setPlacement] = useState("");
   const [score, setScore] = useState("");
+  const [scoreValue, setScoreValue] = useState("");
+  const [scoreMax, setScoreMax] = useState("");
   const [dateRaw, setDateRaw] = useState("");
   const [summary, setSummary] = useState("");
   const [description, setDescription] = useState("");
@@ -70,6 +72,8 @@ export function AwardManagement({
     setIssuer("");
     setPlacement("");
     setScore("");
+    setScoreValue("");
+    setScoreMax("");
     setDateRaw("");
     setSummary("");
     setDescription("");
@@ -91,6 +95,8 @@ export function AwardManagement({
     setIssuer(award.issuer || "");
     setPlacement(award.placement || "");
     setScore(award.score || "");
+    setScoreValue(award.scoreValue?.toString() ?? "");
+    setScoreMax(award.scoreMax?.toString() ?? "");
     setDateRaw(award.date ? award.date.split("T")[0] : "");
     setSummary(award.summary || "");
     setDescription(award.description || "");
@@ -110,6 +116,10 @@ export function AwardManagement({
     setFormError(null);
     setIsSubmitting(true);
 
+    // null, not undefined, so an emptied box clears the stored number.
+    const toNumber = (value: string) => (value.trim() === "" ? null : Number(value));
+    const scores = { scoreValue: toNumber(scoreValue), scoreMax: toNumber(scoreMax) };
+
     try {
       if (selectedAward) {
         // Edit Mode
@@ -120,6 +130,7 @@ export function AwardManagement({
           issuer,
           placement,
           score,
+          ...scores,
           dateRaw,
           summary,
           description,
@@ -148,6 +159,7 @@ export function AwardManagement({
           issuer: issuer || undefined,
           placement: placement || undefined,
           score: score || undefined,
+          ...scores,
           dateRaw,
           summary: summary || undefined,
           description: description || undefined,
@@ -489,6 +501,31 @@ export function AwardManagement({
                     className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="block text-xs font-semibold text-neutral-400">Score value</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={scoreValue}
+                    onChange={(e) => setScoreValue(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-xs font-semibold text-neutral-400">Score maximum</span>
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    value={scoreMax}
+                    onChange={(e) => setScoreMax(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm text-neutral-200 focus:border-amber-500 focus:outline-none"
+                  />
+                </label>
               </div>
 
               <div>

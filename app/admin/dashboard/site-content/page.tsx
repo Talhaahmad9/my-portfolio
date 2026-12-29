@@ -10,6 +10,7 @@ import {
   SocialLinksForm,
   NavigationSettingsForm,
   FooterSettingsForm,
+  TimelineSettingsForm,
 } from "@/components/admin/cms/SiteSettingsForms";
 
 export default async function AdminSiteContentPage() {
@@ -59,6 +60,7 @@ export default async function AdminSiteContentPage() {
           <SocialLinksForm initialSettings={siteSettings} />
           <NavigationSettingsForm initialSettings={siteSettings} />
           <FooterSettingsForm initialSettings={siteSettings} />
+          <TimelineSettingsForm initialSettings={siteSettings} />
         </div>
       )}
     </div>

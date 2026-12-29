@@ -18,6 +18,8 @@ export interface PlainAward {
   issuer: string;
   placement?: string;
   score?: string;
+  scoreValue?: number;
+  scoreMax?: number;
   date: string;
   dateFormatted: string;
   summary?: string;
@@ -39,6 +41,7 @@ export interface PlainAward {
 export interface PlainCertification {
   _id: string;
   name: string;
+  shortName?: string;
   issuer: string;
   issueDate?: string;
   issueDateFormatted?: string;
@@ -142,6 +145,8 @@ export async function getCanonicalAwards(): Promise<{
       issuer: doc.issuer ?? "",
       placement: doc.placement,
       score: doc.score,
+      scoreValue: doc.scoreValue,
+      scoreMax: doc.scoreMax,
       date: doc.date ? new Date(doc.date).toISOString() : "",
       dateFormatted: formatCmsDate(doc.date, "day") ?? "",
       summary: doc.summary,
@@ -215,6 +220,7 @@ export async function getCanonicalCertifications(): Promise<{
     return {
       _id: String(doc._id),
       name: doc.name,
+      shortName: doc.shortName,
       issuer: doc.issuer,
       issueDate: doc.issueDate ? new Date(doc.issueDate).toISOString() : undefined,
       issueDateFormatted: doc.issueDate ? formatCmsDate(doc.issueDate, "day") ?? undefined : undefined,

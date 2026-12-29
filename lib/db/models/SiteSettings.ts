@@ -73,6 +73,7 @@ export interface ISiteSettings extends Document {
     tagline?: string;
   };
   seo?: ISEOOverride;
+  timelineYear?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -113,6 +114,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       tagline: { type: String, trim: true },
     },
     seo: { type: SEOOverrideSchema },
+    timelineYear: { type: Number },
   },
   {
     timestamps: true,

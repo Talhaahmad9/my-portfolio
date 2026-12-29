@@ -1,15 +1,18 @@
 import "server-only";
 import { connectDB } from "@/lib/db/mongo";
-import { ProjectModel, IProject } from "@/lib/db/models/Project";
+import { ProjectModel, IProject, ICaseStudy } from "@/lib/db/models/Project";
 import { SkillModel, ISkill } from "@/lib/db/models/Skill";
 import { Types } from "mongoose";
+import type { LoopKey } from "@/lib/cms/loop-keys";
+import { hasCaseStudy } from "@/lib/public/case-study-rule";
 
 export interface PublicProject {
   id: string;
   title: string;
   slug?: string;
   caseStudyUrl?: string;
-  hasCaseStudy: boolean;
+  /** Set only when the project passes the case study rule, like `caseStudyUrl`. */
+  caseStudy?: ICaseStudy;
 
   description: string;
   technologies: string[];
@@ -17,6 +20,7 @@ export interface PublicProject {
   imageUrl?: string;
   images: string[];
   imageFit?: "cover" | "contain";
+  loopKey?: LoopKey;
 
   liveUrl?: string;
   githubUrl?: string;
@@ -25,31 +29,7 @@ export interface PublicProject {
 
   featured: boolean;
   displayOrder: number;
-}
-
-/**
- * Shared readiness check for Project case studies.
- */
-export function isProjectCaseStudyReady(project?: Partial<IProject> | null): boolean {
-  if (!project) return false;
-  if (project.publicationStatus !== "published") return false;
-  if (!project.slug || !project.slug.trim()) return false;
-
-  const shortDesc = project.shortDescription;
-  if (!shortDesc || !shortDesc.trim()) return false;
-
-  const substantiveAreas = [
-    Boolean(project.longDescription && project.longDescription.trim()),
-    Boolean(project.architectureOverview && project.architectureOverview.trim()),
-    Boolean(project.technicalDecisions && project.technicalDecisions.length > 0),
-    Boolean(project.challenges && project.challenges.length > 0),
-    Boolean(project.outcomes && project.outcomes.length > 0),
-    Boolean(project.metrics && project.metrics.length > 0),
-    Boolean(project.architectureDiagramUrl && project.architectureDiagramUrl.trim()),
-    Boolean(project.galleryUrls && project.galleryUrls.length > 0),
-  ].filter(Boolean).length;
-
-  return substantiveAreas >= 2;
+  updatedAt?: Date;
 }
 
 /**
@@ -73,7 +53,7 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
   }
 
   const skillDocs = skillIdSet.size > 0
-    ? await SkillModel.find({ _id: { $in: Array.from(skillIdSet) } }).lean() as unknown as (ISkill & { _id: Types.ObjectId })[]
+    ? await SkillModel.find({ _id: { $in: Array.from(skillIdSet) }, publicationStatus: "published" }).lean() as unknown as (ISkill & { _id: Types.ObjectId })[]
     : [];
 
   const skillMap = new Map<string, string>();
@@ -92,7 +72,6 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
     }
 
     const imageUrl = doc.thumbnailUrl || undefined;
-    // Intentionally retaining doc.images fallback for project carousel backward compatibility if needed
     const images = doc.images && doc.images.length > 0
       ? doc.images
       : (doc.thumbnailUrl ? [doc.thumbnailUrl] : []);
@@ -101,25 +80,27 @@ export async function getPublishedProjectsForPublic(): Promise<PublicProject[]> 
     const displayOrder = doc.displayOrder ?? 0;
     const liveUrl = doc.demoUrl || undefined;
 
-    const hasCaseStudy = isProjectCaseStudyReady(doc);
-    const caseStudyUrl = hasCaseStudy && doc.slug ? `/projects/${doc.slug}` : undefined;
+    const ready = hasCaseStudy(doc);
+    const caseStudyUrl = ready ? `/projects/${doc.slug}` : undefined;
 
     return {
       id: doc._id.toString(),
       title: doc.title,
       slug: doc.slug || undefined,
       caseStudyUrl,
-      hasCaseStudy,
+      caseStudy: ready ? doc.caseStudy : undefined,
       description,
       technologies,
       imageUrl,
       images,
       imageFit: (doc.imageFit as "cover" | "contain") || "contain",
+      loopKey: doc.loopKey || undefined,
       liveUrl,
       githubUrl: doc.githubUrl || undefined,
       badge: doc.badge || undefined,
       featured,
       displayOrder,
+      updatedAt: doc.updatedAt,
     };
   });
 

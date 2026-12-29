@@ -1,34 +1,16 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/json-ld";
 import { getPublishedProjectsForPublic } from "@/lib/public/projects";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://talhaahmad.me";
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/cv`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-  ];
+  // No lastModified here: there is no true date for these two.
+  const staticRoutes: MetadataRoute.Sitemap = [{ url: SITE_URL }, { url: `${SITE_URL}/cv` }];
 
   try {
     const projects = await getPublishedProjectsForPublic();
     const caseStudyRoutes: MetadataRoute.Sitemap = projects
-      .filter((p) => p.hasCaseStudy && p.slug)
-      .map((p) => ({
-        url: `${baseUrl}/projects/${p.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-      }));
+      .filter((p) => p.caseStudyUrl)
+      .map((p) => ({ url: `${SITE_URL}${p.caseStudyUrl}`, lastModified: p.updatedAt }));
 
     return [...staticRoutes, ...caseStudyRoutes];
   } catch (error) {

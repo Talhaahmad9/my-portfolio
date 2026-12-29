@@ -1,6 +1,8 @@
 import "server-only";
+import { EMAIL } from "@/lib/config";
 import { connectDB } from "@/lib/db/mongo";
 import { SiteSettingsModel, ISiteSettings } from "@/lib/db/models/SiteSettings";
+import { SHARE_IMAGE } from "@/lib/public/share-image";
 
 export interface PublicSocial {
   platform: string;
@@ -29,7 +31,6 @@ export interface PublicSiteContent {
   };
   about: {
     bioParagraphs: string[];
-    corePillars: string[];
   };
   contact: {
     email: string;
@@ -76,17 +77,16 @@ export async function getCanonicalSiteSettings(): Promise<PublicSiteContent> {
       title: doc.hero?.title || "Full-Stack Developer",
       subtitle: doc.hero?.subtitle || "Full-Stack Developer building real products — from live SaaS to AI-powered systems.",
       ctaPrimaryText: doc.hero?.ctaPrimaryText || "Hire Me",
-      ctaPrimaryHref: doc.hero?.ctaPrimaryHref || "mailto:hi.talhaahmad@gmail.com",
+      ctaPrimaryHref: doc.hero?.ctaPrimaryHref || `mailto:${EMAIL}`,
       ctaSecondaryText: doc.hero?.ctaSecondaryText || "View my work",
       ctaSecondaryHref: doc.hero?.ctaSecondaryHref || "#projects",
       typewriterStrings: doc.hero?.typewriterStrings || [],
     },
     about: {
       bioParagraphs: doc.about?.bioParagraphs || [],
-      corePillars: doc.about?.corePillars || [],
     },
     contact: {
-      email: doc.contact?.email || "hi.talhaahmad@gmail.com",
+      email: doc.contact?.email || EMAIL,
       availabilityStatus: doc.contact?.availabilityStatus || undefined,
       preferredMethod: doc.contact?.preferredMethod || undefined,
     },
@@ -101,7 +101,7 @@ export async function getCanonicalSiteSettings(): Promise<PublicSiteContent> {
 export interface PublicSiteSeo {
   title: string;
   description: string;
-  ogImageUrl?: string;
+  ogImageUrl: string;
   noIndex: boolean;
   canonicalUrl: string;
 }
@@ -124,7 +124,7 @@ export async function getCanonicalSiteSeo(): Promise<PublicSiteSeo> {
 
   const title = doc?.seo?.title?.trim() || `${fullName} | ${headline}`;
   const description = doc?.seo?.description?.trim() || heroSubtitle;
-  const ogImageUrl = doc?.seo?.ogImageUrl?.trim() || doc?.identity?.avatarUrl || "/avatar.png";
+  const ogImageUrl = doc?.seo?.ogImageUrl?.trim() || SHARE_IMAGE.url;
   const noIndex = Boolean(doc?.seo?.noIndex);
 
   return {

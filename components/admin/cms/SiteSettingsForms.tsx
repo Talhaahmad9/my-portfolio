@@ -11,6 +11,7 @@ import {
   updateSiteNavigation,
   updateSiteFooter,
   updateSiteSeo,
+  updateSiteTimeline,
 } from "@/actions/site-settings";
 import type { PlainSiteSettings } from "@/lib/admin/queries/site-settings";
 
@@ -164,7 +165,7 @@ export function AboutSettingsForm({ initialSettings: s }: FormProps) {
           value: s.about.bioParagraphs.join("\n"),
           kind: "textarea",
           rows: 8,
-          hint: "One paragraph per line.",
+          hint: "One paragraph per line. Text between two asterisks, *like this*, shows in orange.",
         },
         {
           name: "corePillars",
@@ -240,6 +241,23 @@ export function FooterSettingsForm({ initialSettings: s }: FormProps) {
       fields={[
         text("copyrightText", "Copyright text", s.footer.copyrightText),
         text("tagline", "Tagline", s.footer.tagline),
+      ]}
+    />
+  );
+}
+
+export function TimelineSettingsForm({ initialSettings: s }: FormProps) {
+  return (
+    <SectionForm
+      title="Timeline"
+      onSave={updateSiteTimeline}
+      fields={[
+        {
+          name: "timelineYear",
+          label: "Timeline year",
+          value: s.timelineYear?.toString() ?? "",
+          hint: "A year from 2000 to 2100. Leave empty to clear it.",
+        },
       ]}
     />
   );

@@ -6,6 +6,7 @@ import { Types } from "mongoose";
 export interface PublicCertification {
   id: string;
   name: string;
+  shortName?: string;
   issuer: string;
   publicId: string;
   mediaUrl: string;
@@ -30,6 +31,7 @@ export async function getPublishedCertificationsForPublic(): Promise<PublicCerti
     .map((doc) => ({
       id: doc._id.toString(),
       name: doc.name,
+      shortName: doc.shortName || undefined,
       issuer: doc.issuer,
       publicId: doc.publicId!.trim(),
       mediaUrl: doc.mediaUrl!.trim(),

@@ -1,5 +1,6 @@
 // Starts a throwaway MongoDB, seeds it, then builds, tests or both. Always stops MongoDB.
 //   build: next build     test: browser tests on that build     (no argument): both
+// Arguments after `test` go to Playwright, such as a file name.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -63,7 +64,7 @@ async function main(): Promise<void> {
     }
     if (mode !== "build") {
       assertTestBuild();
-      await run("node_modules/@playwright/test/cli.js", ["test", "-c", "tests/e2e/playwright.config.ts"], {
+      await run("node_modules/@playwright/test/cli.js", ["test", "-c", "tests/e2e/playwright.config.ts", ...process.argv.slice(3)], {
         ...env,
         E2E_MARKER: marker,
       });

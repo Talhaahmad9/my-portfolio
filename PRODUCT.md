@@ -31,7 +31,7 @@ A Computer Science student who builds web apps from the first screen to the serv
 - The tool and project links come from the skills stored on each project.
 - Certificates and the `/cv` page stay, and are short on the homepage.
 - Experience shows one year at a time and opens on 2026.
-- The bot offers set questions with ready-made answers, labelled as ready-made. It has no typing box. A real chatbot comes later.
+- The bot is not in the first launch. When built, it offers set questions with ready-made answers, labelled as ready-made. It has no typing box. A real chatbot comes later.
 - Technical limits and quality checks are in [CLAUDE.md](CLAUDE.md).
 
 ## Brand Commitments

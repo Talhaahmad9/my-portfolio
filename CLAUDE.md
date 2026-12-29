@@ -30,20 +30,36 @@ The site is being redesigned. [PRODUCT.md](PRODUCT.md) says who it is for and wh
 
 ## Stack today
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Framer Motion, Embla carousel, NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts are Space Grotesk, Instrument Sans and Geist Mono through `next/font`.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (hero drawing), NextAuth v5, MongoDB with Mongoose, Cloudflare R2, Zod, Vercel Analytics. Fonts load through `next/font`: Schibsted Grotesk and Patrick Hand on public pages, Space Grotesk and Instrument Sans in the admin panel.
 
 ## Folder map
 
-- `app/`: public pages (`/`, `/projects/[slug]`, `/certificates/[publicId]`, `/cv`), admin (`/admin`, `/admin/dashboard/*`), `sitemap.ts`, `robots.ts`
+- `app/(public)/`: public pages (`/`, `/projects/[slug]`, `/certificates/[publicId]`, `/cv`) and their layout
+- `app/admin/`: the admin panel (`/admin`, `/admin/dashboard/*`) and its layout
+- `app/`: the root layout, `globals.css`, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `global-error.tsx`
 - `app/api/`: only `auth/[...nextauth]` and `resume/download`
 - `actions/`: Server Actions, one file per content type
-- `components/`: public parts by section, `admin/`, `shared/`, `effects/` (the cursor smoke)
-- `lib/public/`: reads for public pages
-- `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers
+- `components/`: public parts by section, `navigation/` (the header), `admin/`, `shared/` (button link, section and section heading), `effects/` (the cursor smoke)
+- `lib/public/`: reads for public pages, and section rules that need no database (the Courses sentence, the contact choices and email link), and `share-image.ts`
+- `lib/admin/`: `require-admin.ts`, `queries/` (admin reads), admin form helpers (`project-form.ts` holds the project form state)
+- `lib/cms/`: shared content types and lists, such as the project loop keys in `loop-keys.ts`. `migrations/` is read only by the private scripts: do not remove it
 - `lib/db/`: `mongo.ts` and `models/`
-- `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `validate.ts`, `sanitize.ts`
+- `lib/`: `auth.ts`, `login-limit.ts`, `file-type.ts`, `upload-limits.ts`, `r2.ts`, `reduced-motion.ts`, `validate.ts`, `sanitize.ts`
 - `proxy.ts`: the Next.js middleware file
-- `types/`, `utils/`
+- `types/`
+
+## Layouts
+
+- The root layout holds only the page shell, metadata and analytics. The home page and `/cv` write their own JSON-LD, as do case studies. All three name one person, `PERSON` in `lib/json-ld.ts`.
+- The root layout sets no canonical address and no `og:url`: a page that wants one sets its own. Every page under `app/admin` is `noindex`.
+- `app/sitemap.ts` dates only case studies (the project's `updatedAt`). An action that refreshes `/` for a project also refreshes `/sitemap.xml`.
+- `app/(public)/layout.tsx` loads the public fonts and adds the skip link and header. Anything for public pages only goes here or below, never in the root layout.
+- `app/admin/layout.tsx` loads the admin fonts.
+- Each layout sets the font family on the element that carries its font variables.
+- The 404 page is `components/shared/not-found.tsx`. `app/(public)/not-found.tsx` draws it for `notFound()`; `app/not-found.tsx` draws it for unknown addresses and wraps it in the public layout itself.
+- With scripts off, a missing project or certificate is a blank page with a 404 status: Next draws `notFound()` from a page on the client. Unknown addresses are drawn on the server.
+- `app/(public)/error.tsx` is the error page. `app/global-error.tsx` covers a failing layout, with inline styles only. Neither shows technical details.
+- `public/share-image.png` is the default social image (`lib/public/share-image.ts`). A page's own picture or the admin's SEO image wins. A page that sets `openGraph` replaces the root's, so it must set its images, and `twitter` too.
 
 ## Server and client
 
@@ -68,7 +84,7 @@ The admin check sits beside the data, not only in front of the page. All four he
 - Every function in `lib/admin/queries/` and every content action calls one of these first. New ones must too.
 - `proxy.ts` also redirects `/admin/dashboard/*`. It is a second layer, never the only one.
 - The role comes from the signed session token. Sessions are JWT and end after 24 hours without use.
-- There is one admin and no sign-up page.
+- There are two admin accounts and no sign-up page.
 
 ## Login limit
 
@@ -85,10 +101,11 @@ The admin check sits beside the data, not only in front of the page. All four he
 
 **All new and changed code validates input with Zod before it touches the database.**
 
-Not there yet:
+The schemas are in `lib/validate.ts`.
 
-- Older archive and delete actions only check the ID by hand. They still need Zod.
-- The project form is checked in parts. It gets one full schema in step 8 of the redesign.
+- The project form has one schema, `projectSchema`, for create and update, JSON fields included. Read it with `parseProjectForm` before any upload. A new project field goes in the schema.
+- A missing field is left unchanged. An emptied optional field is cleared. Errors name the field.
+- Record IDs go through `objectIdSchema`.
 
 Store plain text through `lib/sanitize.ts`. React escapes it on output. JSON-LD goes through `toJsonLd`.
 
@@ -122,11 +139,10 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 
 ## Planned, not built yet
 
-- The new look and section order in DESIGN.md.
-- Animation with GSAP and plain CSS. Framer Motion is removed section by section, and Embla with the carousel.
-- Case studies in a side panel and at `/projects/[slug]`, from one component and one content source.
-- A bot with set questions and labelled ready-made answers, with no typing box. A real chatbot comes later.
-- More browser tests. One will use every section, open each case study and ask the bot a question.
+- The new look of each section in DESIGN.md. The colour and type tokens, fonts, header, buttons, section order, hero text and drawing, cursor smoke, case studies, timeline, About with tools and projects, Recognition, Courses and Contact, and the resume, certificate and 404 pages are built.
+- Animation with GSAP and plain CSS.
+- A bot with set questions and labelled ready-made answers, with no typing box. It is not in the first launch, and nothing on the site mentions or links to it. A real chatbot comes later.
+- More browser tests. One will use every section, and open each case study.
 
 ## Quality checks for every section
 
@@ -137,3 +153,6 @@ No outside scripts, stylesheets or fonts. Bundle everything from npm or `next/fo
 - [ ] First-load JavaScript 200 KB compressed or less
 - [ ] Every image 150 KB or less
 - [ ] `npm run lint` and `npx tsc --noEmit` pass
+
+- Locally, run lint, the type check and `npm test`. Run a browser test only when you wrote or changed that test, and only that file. Do not run the full browser suite locally: GitHub runs it on every pull request, and nothing merges until it passes.
+- Do not run extra clean-up passes, measurements or repeat checks unless asked.

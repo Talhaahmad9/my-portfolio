@@ -6,12 +6,113 @@
   --color-orangeWeb: #fca311;
   --color-platinum: #e5e5e5;
   --color-white: #ffffff;
+
+  /* DESIGN.md. The names above stay while old sections and the admin use them. */
+  --color-page: #0d1117;
+  --color-orange: #fca311;
+  --color-orange-hover: #ffb83d;
+  --color-gold: #ffc53a;
+  --color-on-orange: #191712;
+  --color-text: #f2f0ea;
+  --color-text-soft: #aeb4bd;
+  --color-text-muted: #8b919d;
+  --color-text-role: #a6a8ac;
+  --color-dialog: #101724;
+  --color-panel: #161c25;
+  --color-panel-head: #1d2531;
+  --color-canvas: #0a0e14;
+  --color-paper: #fffdf6;
+  --color-track: #33456e;
+  --color-frame: #2a3a5e;
+  --color-outline: #4a5565;
+  --color-panel-outline: #333c49;
+  --color-hairline: #e5e5e526;
+  --color-cobalt: #1f4fd8;
+  --color-sky: #86b6ff;
+  --color-mint: #6fd694;
+
+  --text-display: clamp(46px, 7.2vw, 108px);
+  --text-display--font-weight: 800;
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(36px, 5.4vw, 68px);
+  --text-headline--font-weight: 800;
+  --text-headline--line-height: 1.02;
+  --text-headline--letter-spacing: -0.025em;
+  --text-statement: clamp(28px, 3.5vw, 52px);
+  --text-statement--font-weight: 560;
+  --text-statement--line-height: 1.16;
+  --text-statement--letter-spacing: -0.022em;
+  --text-title: clamp(27px, 3.1vw, 48px);
+  --text-title--font-weight: 800;
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.025em;
+  --text-lead: 20px;
+  --text-lead--line-height: 1.55;
+  --text-body: 17px;
+  --text-body--line-height: 1.55;
+  --text-hand: clamp(23px, 1.8vw, 27px);
+  --text-hand--line-height: 1.2;
+
+  /* Not sm/md/lg: those names would resize old and admin corners. */
+  --radius-ring: 4px;
+  --radius-button: 6px;
+  --radius-message: 12px;
+  --radius-card: 14px;
+
+  --spacing-gutter: clamp(18px, 4vw, 64px);
+  --spacing-section: clamp(80px, 10vw, 150px);
+
+  /* Keeps hero text readable where the cursor smoke is bright. */
+  --text-shadow-over-smoke: 0 0 3px var(--color-page), 0 0 3px var(--color-page), 0 0 6px var(--color-page), 0 0 10px var(--color-page), 0 0 16px var(--color-page);
+
+  --animate-caret: caret 1.06s steps(1) infinite;
+  --animate-wipe: wipe 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide: slide 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes slide {
+    from {
+      transform: translateX(12%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Scripts on. `columns`: wide enough for the Work list to sit beside its preview. */
+@custom-variant scripted {
+  @media (scripting: enabled) {
+    @slot;
+  }
+}
+
+@custom-variant columns {
+  @media (min-width: 821px) and (scripting: enabled) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --font-hand: var(--font-patrick), cursive;
 }
 
 body {
   background: #0d1117;  /* slightly darker than oxfordBlue so the glow pops */
   min-height: 100vh;
-  font-family: var(--font-body), sans-serif;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -43,6 +144,65 @@ select {
 @media (min-width: 768px) {
   body {
     font-size: 17px;
+  }
+}
+
+/* ─── Public pages ───────────────────────────────────────────────────────────── */
+.public-site {
+  --font-body: var(--font-schibsted);
+  --font-heading: var(--font-schibsted);
+}
+
+.public-site :focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 4px;
+}
+
+/* Anchors land below the fixed 72px header. */
+html:has(.public-site) {
+  scroll-padding-top: 88px;
+  /* Keeps the scrollbar's space while a panel locks the scroll, so nothing shifts sideways. */
+  scrollbar-gutter: stable;
+}
+
+/* The page behind an open panel does not scroll. The body must not become a scroller of its own, or sticky parts jump. */
+html:has(.public-site dialog[open]) {
+  overflow: hidden;
+}
+html:has(.public-site dialog[open]) body {
+  overflow: visible;
+}
+
+/* The hero drawing before it starts: only Talha at the laptop, looking down. The server's still picture stays for reduced motion and scripts off. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-drawing="waiting"] [data-story] {
+    visibility: hidden;
+  }
+
+  [data-drawing="waiting"] [data-look] {
+    transform: translate(0, 9px);
+  }
+}
+
+/* The lines the project loops draw have one dash, which slides along the path. */
+[data-frame] [pathLength] {
+  stroke-dasharray: 100 130;
+}
+
+/* The resume prints black on white. */
+@media print {
+  body:has([data-resume]) {
+    background: #fff;
+  }
+
+  .public-site:has([data-resume]) {
+    --color-page: #fff;
+    --color-text: #000;
+    --color-text-soft: #000;
+    --color-text-muted: #000;
+    --color-orange: #000;
+    --color-hairline: #999;
+    color: #000;
   }
 }
 

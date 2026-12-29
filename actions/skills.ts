@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { objectIdSchema } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -47,7 +48,7 @@ const createSkillSchema = z.object({
 });
 
 const updateSkillSchema = z.object({
-  id: z.string().min(1, "Skill ID is required"),
+  id: objectIdSchema,
   name: z.string().trim().min(1, "Name cannot be empty").max(100, "Name is too long").optional(),
   slug: z
     .string()
@@ -223,7 +224,7 @@ export async function archiveSkill(id: string): Promise<ActionResult<PlainSkill>
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Skill ID is required." };
     }
 
@@ -264,7 +265,7 @@ export async function deleteSkill(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Skill ID is required." };
     }
 

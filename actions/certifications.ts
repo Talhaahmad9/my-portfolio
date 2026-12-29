@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { objectIdSchema, shortNameSchema } from "@/lib/validate";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db/mongo";
 import { requireAdmin } from "@/lib/admin/require-admin";
@@ -24,6 +25,7 @@ export interface ActionResult<T = void> {
 
 const createCertificationSchema = z.object({
   name: z.string().trim().min(1, "Certification name is required").max(150, "Name is too long"),
+  shortName: shortNameSchema.optional(),
   issuer: z.string().trim().min(1, "Issuer is required").max(150, "Issuer is too long"),
   issueDateRaw: z.string().optional(),
   expiryDateRaw: z.string().optional(),
@@ -36,8 +38,9 @@ const createCertificationSchema = z.object({
 });
 
 const updateCertificationSchema = z.object({
-  id: z.string().min(1, "Certification ID is required"),
+  id: objectIdSchema,
   name: z.string().trim().min(1, "Certification name cannot be empty").max(150, "Name is too long").optional(),
+  shortName: shortNameSchema.optional(),
   issuer: z.string().trim().min(1, "Issuer cannot be empty").max(150, "Issuer is too long").optional(),
   issueDateRaw: z.string().optional(),
   expiryDateRaw: z.string().optional(),
@@ -143,6 +146,7 @@ export async function createCertification(input: CreateCertificationInput): Prom
 
     const created = await CertificationModel.create({
       name: parsed.name,
+      shortName: parsed.shortName || undefined,
       issuer: parsed.issuer,
       issueDate: issueRes.date || undefined,
       expiryDate: expiryRes.date || undefined,
@@ -204,6 +208,9 @@ export async function updateCertification(input: UpdateCertificationInput): Prom
     if (parsed.issuer !== undefined) setFields.issuer = parsed.issuer;
     if (parsed.displayOrder !== undefined) setFields.displayOrder = parsed.displayOrder;
     if (parsed.publicationStatus !== undefined) setFields.publicationStatus = parsed.publicationStatus;
+
+    if (parsed.shortName === "") unsetFields.shortName = 1;
+    else if (parsed.shortName !== undefined) setFields.shortName = parsed.shortName;
 
     if (parsed.credentialId === "") unsetFields.credentialId = 1;
     else if (parsed.credentialId !== undefined) setFields.credentialId = parsed.credentialId;
@@ -301,7 +308,7 @@ export async function archiveCertification(id: string): Promise<ActionResult<Pla
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string") {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Certification ID is required." };
     }
 
@@ -341,7 +348,7 @@ export async function deleteCertification(id: string): Promise<ActionResult> {
     await requireAdmin();
     await connectDB();
 
-    if (!id || typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Certification ID is required." };
     }
 
@@ -400,7 +407,7 @@ export async function uploadCertificationMedia(id: string, formData: FormData): 
     await requireAdmin();
     await connectDB();
 
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Certification ID is required." };
     }
 
@@ -464,7 +471,7 @@ export async function removeCertificationMedia(id: string): Promise<ActionResult
     await requireAdmin();
     await connectDB();
 
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    if (!objectIdSchema.safeParse(id).success) {
       return { success: false, error: "Valid Certification ID is required." };
     }
 

@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import { PERSON, toJsonLd } from "@/lib/json-ld";
+import { notFound, redirect } from "next/navigation";
+import CaseStudy from "@/components/projects/case-study";
+import BackLink from "@/components/shared/back-link";
+import { notFoundMetadata } from "@/components/shared/not-found";
+import { getPublicCaseStudyBySlug } from "@/lib/public/project-case-study";
+import { socialImage } from "@/lib/public/share-image";
+
+interface PageProps {
+  params: Promise<{
+    slug: string;
+  }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const caseStudy = await getPublicCaseStudyBySlug(slug);
+
+  if (!caseStudy) return notFoundMetadata;
+
+  const siteOrigin = "https://talhaahmad.me";
+  const canonicalUrl = `${siteOrigin}/projects/${caseStudy.slug}`;
+
+  const image = socialImage(caseStudy.seo.ogImageUrl, caseStudy.title);
+
+  return {
+    title: caseStudy.seo.metaTitle,
+    description: caseStudy.seo.metaDescription,
+    keywords: caseStudy.seo.keywords,
+    metadataBase: new URL(siteOrigin),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    robots: caseStudy.seo.noIndex
+      ? { index: false, follow: false }
+      : { index: true, follow: true },
+    openGraph: {
+      type: "article",
+      locale: "en_US",
+      url: canonicalUrl,
+      title: caseStudy.seo.metaTitle,
+      description: caseStudy.seo.metaDescription,
+      siteName: "Talha Ahmad Portfolio",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: caseStudy.seo.metaTitle,
+      description: caseStudy.seo.metaDescription,
+      images: [image],
+    },
+  };
+}
+
+export default async function CaseStudyPage({ params }: PageProps) {
+  const { slug } = await params;
+  const project = await getPublicCaseStudyBySlug(slug);
+
+  if (!project) notFound();
+  if (!project.caseStudy) redirect("/#work");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": project.title,
+    "description": project.shortDescription,
+    "url": `https://talhaahmad.me/projects/${project.slug}`,
+    "author": {
+      ...PERSON,
+      "name": "Talha Ahmad"
+    }
+  };
+
+  return (
+    <main className="mx-auto min-h-screen max-w-[800px] px-[clamp(20px,4vw,56px)] pt-28 pb-section">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
+      />
+      <BackLink href="/#work">Back to Work</BackLink>
+      <CaseStudy as="h1" title={project.title} caseStudy={project.caseStudy} githubUrl={project.githubUrl} />
+    </main>
+  );
+}

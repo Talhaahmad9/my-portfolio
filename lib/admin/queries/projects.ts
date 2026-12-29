@@ -2,11 +2,7 @@ import "server-only";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { connectDB } from "@/lib/db/mongo";
 import { IProject, ProjectModel } from "@/lib/db/models/Project";
-import { decodeLegacyEscapedContent } from "@/lib/sanitize";
-
-export function toPlainProject<T>(project: T): T {
-  return decodeLegacyEscapedContent(JSON.parse(JSON.stringify(project)) as T);
-}
+import { toPlainProject } from "@/lib/admin/to-plain-project";
 
 export async function getProjects(): Promise<IProject[]> {
   await requireAdmin();

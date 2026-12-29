@@ -55,6 +55,7 @@ export interface PlainSiteSettings {
     ogImageUrl?: string;
     noIndex?: boolean;
   };
+  timelineYear?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -118,6 +119,7 @@ export async function getCanonicalSiteSettings(): Promise<PlainSiteSettings | nu
       ogImageUrl: doc.seo?.ogImageUrl,
       noIndex: doc.seo?.noIndex ?? false,
     },
+    timelineYear: doc.timelineYear,
     createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : "",
     updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : "",
   };
