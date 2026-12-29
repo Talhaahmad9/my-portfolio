@@ -5,6 +5,7 @@ import { CertificationModel } from "@/lib/db/models/Certification";
 import { EducationModel } from "@/lib/db/models/Education";
 import { EventModel } from "@/lib/db/models/Event";
 import { ProjectModel } from "@/lib/db/models/Project";
+import { ResumeModel } from "@/lib/db/models/Resume";
 import { RoleModel } from "@/lib/db/models/Role";
 import { SiteSettingsModel } from "@/lib/db/models/SiteSettings";
 import { SkillModel } from "@/lib/db/models/Skill";
@@ -207,6 +208,22 @@ export async function seed(uri: string, marker: string): Promise<void> {
       mediaUrl: "/logo.png",
       publicationStatus: published,
     });
+
+    // A PDF with a long name, for the certificate page and narrow screens. No file is behind it.
+    await CertificationModel.create({
+      _id: id(26),
+      name: "Complete Web Development Bootcamp with HTML, CSS, JavaScript, Node.js and Internationalisationandaccessibility (2026 Edition)",
+      shortName: "Web Bootcamp",
+      issuer: "Udemy",
+      publicId: "e2e-pdf",
+      mediaUrl: "/e2e-certificate.pdf",
+      credentialUrl: "https://www.udemy.com/certificate/e2e",
+      displayOrder: 2,
+      publicationStatus: published,
+    });
+
+    // /cv shows its download button only when there is an active resume.
+    await ResumeModel.create({ _id: id(27), label: "E2E Resume", fileUrl: "/e2e-resume.pdf", isActive: true });
 
     // A draft for the admin test, so editing it leaves the home page alone.
     await CertificationModel.create({

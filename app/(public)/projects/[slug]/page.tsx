@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { toJsonLd } from "@/lib/json-ld";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
 import CaseStudy from "@/components/projects/case-study";
+import BackLink from "@/components/shared/back-link";
+import { notFoundMetadata } from "@/components/shared/not-found";
 import { getPublicCaseStudyBySlug } from "@/lib/public/project-case-study";
 
 interface PageProps {
@@ -15,12 +16,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const caseStudy = await getPublicCaseStudyBySlug(slug);
 
-  if (!caseStudy) {
-    return {
-      title: "Project Not Found | Talha Ahmad",
-      robots: { index: false, follow: false },
-    };
-  }
+  if (!caseStudy) return notFoundMetadata;
 
   const siteOrigin = "https://talhaahmad.me";
   const canonicalUrl = `${siteOrigin}/projects/${caseStudy.slug}`;
@@ -86,9 +82,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
-      <Link href="/#work" className="mb-6 inline-block min-h-11 py-[9px] font-[650] text-orange underline underline-offset-4 hover:text-text">
-        ← Back to Work
-      </Link>
+      <BackLink href="/#work">Back to Work</BackLink>
       <CaseStudy as="h1" title={project.title} caseStudy={project.caseStudy} githubUrl={project.githubUrl} />
     </main>
   );

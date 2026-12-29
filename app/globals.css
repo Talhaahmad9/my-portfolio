@@ -189,6 +189,23 @@ html:has(.public-site dialog[open]) body {
   stroke-dasharray: 100 130;
 }
 
+/* The resume prints black on white. */
+@media print {
+  body:has([data-resume]) {
+    background: #fff;
+  }
+
+  .public-site:has([data-resume]) {
+    --color-page: #fff;
+    --color-text: #000;
+    --color-text-soft: #000;
+    --color-text-muted: #000;
+    --color-orange: #000;
+    --color-hairline: #999;
+    color: #000;
+  }
+}
+
 /* ─── Custom scrollbar ───────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;

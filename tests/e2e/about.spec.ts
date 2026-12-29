@@ -49,7 +49,7 @@ test("only tools a project uses are shown, and the bio has its orange words", as
 test("/cv drops the asterisks and keeps every skill", async ({ page }) => {
   await page.goto("/cv");
   await expect(page.getByText("I am studying BS Computer Science at IoBM.")).toBeVisible();
-  await expect(page.getByText("Rust", { exact: true })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "Rust" })).toBeVisible();
 });
 
 test("the mouse picks, and leaving clears", async ({ page }) => {
