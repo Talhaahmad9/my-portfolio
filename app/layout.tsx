@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-import { SHARE_IMAGE, socialImage } from "@/lib/public/share-image";
+import { SHARE_IMAGE, siteOpenGraph, socialImage } from "@/lib/public/share-image";
 import { getCanonicalSiteSeo } from "@/lib/public/site-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,24 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: seo.title,
     description: seo.description,
     metadataBase: new URL(seo.canonicalUrl),
-    alternates: {
-      canonical: seo.canonicalUrl,
-    },
     robots: seo.noIndex
       ? { index: false, follow: false }
       : { index: true, follow: true },
     verification: {
       google: "76_987pdZ9u8OKA3pi0fkXpOklT-QRGBv0msa2sQ8VY",
     },
-    openGraph: {
-      type: "website",
-      locale: "en_US",
-      url: seo.canonicalUrl,
-      siteName: "Talha Ahmad",
-      title: seo.title,
-      description: seo.description,
-      images: [image],
-    },
+    openGraph: siteOpenGraph(seo),
     twitter: {
       card: "summary_large_image",
       title: seo.title,

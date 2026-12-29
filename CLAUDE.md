@@ -50,7 +50,9 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, GSAP (her
 
 ## Layouts
 
-- The root layout holds only the page shell, metadata and analytics. The home page and `/cv` write their own JSON-LD, as do case studies.
+- The root layout holds only the page shell, metadata and analytics. The home page and `/cv` write their own JSON-LD, as do case studies. All three name one person, `PERSON` in `lib/json-ld.ts`.
+- The root layout sets no canonical address and no `og:url`: a page that wants one sets its own. Every page under `app/admin` is `noindex`.
+- `app/sitemap.ts` dates only case studies (the project's `updatedAt`). An action that refreshes `/` for a project also refreshes `/sitemap.xml`.
 - `app/(public)/layout.tsx` loads the public fonts and adds the skip link and header. Anything for public pages only goes here or below, never in the root layout.
 - `app/admin/layout.tsx` loads the admin fonts.
 - Each layout sets the font family on the element that carries its font variables.

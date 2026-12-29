@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import BackLink from "@/components/shared/back-link";
 import ButtonLink from "@/components/shared/button-link";
 import { getDownloadFilename } from "@/lib/getDownloadFilename";
-import { toJsonLd } from "@/lib/json-ld";
+import { PERSON, toJsonLd } from "@/lib/json-ld";
 import { getCvData } from "@/lib/public/cv";
+import { cvDescription } from "@/lib/public/cv-description";
 import { projectLink } from "@/lib/public/project-link";
 import { scoreCase } from "@/lib/public/recognition";
 import { socialImage } from "@/lib/public/share-image";
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const data = await getCvData();
     title = `Resume | ${data.siteContent.identity.fullName}`;
-    description = data.siteContent.hero.subtitle;
+    description = cvDescription(data.siteContent.identity);
     noIndex = data.seo.noIndex;
     ogImageUrl = data.seo.ogImageUrl;
   } catch (error) {
@@ -95,10 +96,9 @@ export default async function CvPage() {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "mainEntity": {
-      "@type": "Person",
+      ...PERSON,
       "name": identity.fullName || "Talha Ahmad",
       "jobTitle": identity.headline,
-      "url": "https://talhaahmad.me/cv",
       "sameAs": socials.map((s) => s.url).filter(Boolean)
     }
   };

@@ -128,6 +128,7 @@ export async function createProject(formData: FormData): Promise<ActionResult<IP
 
     revalidatePath("/admin/dashboard/projects");
     revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/cv");
     if (created.slug) {
       revalidatePath(`/projects/${created.slug}`);
@@ -236,6 +237,7 @@ export async function updateProject(
 
     revalidatePath("/admin/dashboard/projects");
     revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/cv");
     if (updated.slug) {
       revalidatePath(`/projects/${updated.slug}`);
@@ -341,6 +343,7 @@ export async function deleteProject(id: string): Promise<ActionResult<null>> {
 
   revalidatePath("/admin/dashboard/projects");
   revalidatePath("/");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/cv");
   if (deletedSlug) {
     revalidatePath(`/projects/${deletedSlug}`);
@@ -371,6 +374,7 @@ export async function updateProjectOrder(ids: string[]): Promise<ActionResult<nu
 
     revalidatePath("/admin/dashboard/projects");
     revalidatePath("/");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/cv");
 
     return { success: true, data: null };

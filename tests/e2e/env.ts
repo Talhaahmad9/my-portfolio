@@ -4,6 +4,9 @@ import { assertSafeMongoUri } from "./safety";
 export const PORT = 3100;
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
 
+// Fixed, so the sitemap built from one seed matches the database of the next.
+export const CASE_STUDY_UPDATED_AT = "2026-05-01T00:00:00.000Z";
+
 export const ADMIN_EMAIL = "admin@e2e.invalid";
 export const ADMIN_PASSWORD = "e2e-made-up-password";
 

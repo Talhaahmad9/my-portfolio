@@ -1,5 +1,7 @@
 // Server Component — no "use client" directive here.
-import { toJsonLd } from "@/lib/json-ld";
+import type { Metadata } from "next";
+import { PERSON, SITE_URL, toJsonLd } from "@/lib/json-ld";
+import { siteOpenGraph } from "@/lib/public/share-image";
 import HeroSection   from "@/components/hero/hero-section";
 import AboutSection  from "@/components/about/about-section";
 import CoursesSection from "@/components/about/courses-section";
@@ -18,6 +20,14 @@ import { getPublicTimeline } from "@/lib/public/timeline";
 
 import SplashCursor from "@/components/effects/splash-cursor";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getCanonicalSiteSeo();
+  return {
+    alternates: { canonical: SITE_URL },
+    openGraph: { ...siteOpenGraph(seo), url: SITE_URL },
+  };
+}
+
 export default async function Home() {
   const projects = await getPublishedProjectsForPublic();
   const awards = await getPublishedAwardsForPublic();
@@ -26,7 +36,6 @@ export default async function Home() {
   const timeline = await getPublicTimeline();
   
   const siteContent = await getCanonicalSiteSettings();
-  const siteSeo = await getCanonicalSiteSeo();
 
   const defaultTypewriterStrings = [
     siteContent.hero.title,
@@ -42,10 +51,8 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Person",
-        "@id": "https://talhaahmad.me/#person",
+        ...PERSON,
         "name": siteContent.identity.fullName || "Talha Ahmad",
-        "url": "https://talhaahmad.me",
         "jobTitle": siteContent.identity.headline,
         "sameAs": siteContent.socials.map((s) => s.url).filter(Boolean)
       },
@@ -53,9 +60,9 @@ export default async function Home() {
         "@type": "WebSite",
         "@id": "https://talhaahmad.me/#website",
         "url": "https://talhaahmad.me",
-        "name": siteSeo.title,
+        "name": siteContent.identity.fullName,
         "publisher": {
-          "@id": "https://talhaahmad.me/#person"
+          "@id": PERSON["@id"]
         }
       }
     ]
